@@ -1,0 +1,114 @@
+name: Release Windows and Android
+run-name: Release Windows and Android for ${{ inputs.tag }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing GitHub release tag (for example, v2.0.3)
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-windows-android-${{ inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      RELEASE_TAG: ${{ inputs.tag }}
+      GODOT_VERSION: 4.6.3-stable
+    steps:
+      - name: Check the target release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY"
+
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+          persist-credentials: false
+
+      - name: Install Godot and configure the Android SDK
+        run: |
+          base="https://github.com/godotengine/godot/releases/download/$GODOT_VERSION"
+          godot_dir="$RUNNER_TEMP/godot"
+          templates="${XDG_DATA_HOME:-$HOME/.local/share}/godot/export_templates/${GODOT_VERSION/-/.}"
+          settings="${XDG_CONFIG_HOME:-$HOME/.config}/godot"
+          mkdir -p "$godot_dir" "$templates" "$settings"
+          curl --fail --location --retry 3 "$base/Godot_v${GODOT_VERSION}_linux.x86_64.zip" -o "$godot_dir/editor.zip"
+          unzip -q "$godot_dir/editor.zip" -d "$godot_dir"
+          mv "$godot_dir/Godot_v${GODOT_VERSION}_linux.x86_64" "$godot_dir/godot"
+          echo "$godot_dir" >> "$GITHUB_PATH"
+          curl --fail --location --retry 3 "$base/Godot_v${GODOT_VERSION}_export_templates.tpz" -o "$godot_dir/templates.tpz"
+          unzip -qj "$godot_dir/templates.tpz" 'templates/android_release.apk' 'templates/windows_release_x86_64.exe' -d "$templates"
+          cat > "$settings/editor_settings-4.6.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/java_sdk_path = "$JAVA_HOME_17_X64"
+          EOF
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME_17_X64/bin" >> "$GITHUB_PATH"
+
+      - name: Export and test the Windows ZIP
+        run: |
+          version="$(python3 tools/bump_version.py --version)"
+          code="$(python3 tools/bump_version.py --code)"
+          [[ "$RELEASE_TAG" == "v$version" ]]
+          stem="doodleshooter-port-$RELEASE_TAG-$code-release"
+          echo "RELEASE_STEM=$stem" >> "$GITHUB_ENV"
+          make windows
+          exe="builds/windows/$stem.exe"
+          [[ "$(head -c 2 "$exe")" == MZ ]]
+          zip -j "$exe.zip" "$exe"
+          unzip -t "$exe.zip"
+
+      - name: Export and verify the signed Android APK
+        env:
+          ANDROID_RELEASE_KEYSTORE_B64: ${{ secrets.ANDROID_RELEASE_KEYSTORE_B64 }}
+          ANDROID_RELEASE_PROPERTIES_B64: ${{ secrets.ANDROID_RELEASE_PROPERTIES_B64 }}
+        run: |
+          [[ -n "$ANDROID_RELEASE_KEYSTORE_B64" && -n "$ANDROID_RELEASE_PROPERTIES_B64" ]]
+          umask 077
+          mkdir -p keys
+          trap 'rm -f keys/release.jks keys/release.properties' EXIT
+          printf '%s' "$ANDROID_RELEASE_KEYSTORE_B64" | base64 --decode > keys/release.jks
+          printf '%s' "$ANDROID_RELEASE_PROPERTIES_B64" | base64 --decode > keys/release.properties
+          unset ANDROID_RELEASE_KEYSTORE_B64 ANDROID_RELEASE_PROPERTIES_B64
+          make android-release
+          apk="builds/android/$RELEASE_STEM.apk"
+          tools="$ANDROID_HOME/build-tools/36.0.0"
+          "$tools/apksigner" verify --print-certs "$apk"
+          badging="$("$tools/aapt" dump badging "$apk")"
+          code="$(python3 tools/bump_version.py --code)"
+          grep -F "package: name='com.doodleshooter.port' versionCode='$code' versionName='${RELEASE_TAG#v}'" <<< "$badging"
+
+      - name: Upload and verify the release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          endpoint="repos/$GITHUB_REPOSITORY/releases/tags/$RELEASE_TAG"
+          for path in "builds/windows/$RELEASE_STEM.exe.zip" "builds/android/$RELEASE_STEM.apk"; do
+            name="${path##*/}"
+            digest="sha256:$(sha256sum "$path" | cut -d' ' -f1)"
+            query=".assets[] | select(.name == \"$name\")"
+            existing="$(gh api "$endpoint" --jq "$query | .state")"
+            if [[ -z "$existing" ]]; then
+              gh release upload "$RELEASE_TAG" "$path" --repo "$GITHUB_REPOSITORY"
+            fi
+            remote="$(gh api "$endpoint" --jq "$query | select(.state == \"uploaded\") | .digest")"
+            if [[ "$remote" != "$digest" ]]; then
+              echo "::error::GitHub asset digest does not match $name"
+              exit 1
+            fi
+            printf 'Verified `%s` on GitHub (%s)\n' "$name" "$digest" >> "$GITHUB_STEP_SUMMARY"
+          done
