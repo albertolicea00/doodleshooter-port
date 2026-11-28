@@ -1,5 +1,5 @@
-name: Release Windows and Android
-run-name: Release Windows and Android for ${{ inputs.tag }}
+name: Build release assets
+run-name: Build ${{ inputs.targets }} for ${{ inputs.tag }}
 
 on:
   workflow_dispatch:
@@ -8,21 +8,31 @@ on:
         description: Existing GitHub release tag (for example, v2.0.3)
         required: true
         type: string
+      targets:
+        description: Platforms to build
+        type: choice
+        default: all
+        options:
+          - all
+          - windows-android
+          - macos
 
 permissions:
   contents: write
 
 concurrency:
-  group: release-windows-android-${{ inputs.tag }}
+  group: release-assets-${{ inputs.tag }}
   cancel-in-progress: false
 
+env:
+  RELEASE_TAG: ${{ inputs.tag }}
+  GODOT_VERSION: 4.6.3-stable
+
 jobs:
-  release:
+  windows-android:
+    if: inputs.targets != 'macos'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
-    env:
-      RELEASE_TAG: ${{ inputs.tag }}
-      GODOT_VERSION: 4.6.3-stable
     steps:
       - name: Check the target release
         env:
@@ -112,3 +122,70 @@ jobs:
             fi
             printf 'Verified `%s` on GitHub (%s)\n' "$name" "$digest" >> "$GITHUB_STEP_SUMMARY"
           done
+
+  macos:
+    if: inputs.targets != 'windows-android'
+    runs-on: macos-15
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check the target release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY"
+
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+          persist-credentials: false
+
+      - name: Install Godot and the macOS template
+        run: |
+          base="https://github.com/godotengine/godot/releases/download/$GODOT_VERSION"
+          godot_dir="$RUNNER_TEMP/godot"
+          templates="$HOME/Library/Application Support/Godot/export_templates/${GODOT_VERSION/-/.}"
+          mkdir -p "$godot_dir" "$templates"
+          curl --fail --location --retry 3 "$base/Godot_v${GODOT_VERSION}_macos.universal.zip" -o "$godot_dir/editor.zip"
+          ditto -x -k "$godot_dir/editor.zip" "$godot_dir"
+          curl --fail --location --retry 3 "$base/Godot_v${GODOT_VERSION}_export_templates.tpz" -o "$godot_dir/templates.tpz"
+          unzip -qj "$godot_dir/templates.tpz" 'templates/macos.zip' -d "$templates"
+
+      - name: Export and verify the universal DMG
+        run: |
+          version="$(python3 tools/bump_version.py --version)"
+          code="$(python3 tools/bump_version.py --code)"
+          [[ "$RELEASE_TAG" == "v$version" ]]
+          dmg="builds/macos/doodleshooter-port-$RELEASE_TAG-$code-release.dmg"
+          echo "RELEASE_DMG=$dmg" >> "$GITHUB_ENV"
+          make dmg GODOT_BIN="$RUNNER_TEMP/godot/Godot.app/Contents/MacOS/Godot"
+          hdiutil verify "$dmg"
+          mount_dir="$(mktemp -d "$RUNNER_TEMP/dmg.XXXXXX")"
+          hdiutil attach "$dmg" -readonly -nobrowse -mountpoint "$mount_dir"
+          trap 'hdiutil detach "$mount_dir"' EXIT
+          app="$mount_dir/doodleshooter-port.app"
+          codesign --verify --deep --strict --verbose=2 "$app"
+          executable="$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$app/Contents/Info.plist")"
+          lipo -verify_arch x86_64 arm64 "$app/Contents/MacOS/$executable"
+
+      - name: Upload and verify the DMG
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          name="${RELEASE_DMG##*/}"
+          endpoint="repos/$GITHUB_REPOSITORY/releases/tags/$RELEASE_TAG"
+          digest="sha256:$(shasum -a 256 "$RELEASE_DMG" | cut -d' ' -f1)"
+          query=".assets[] | select(.name == \"$name\")"
+          existing="$(gh api "$endpoint" --jq "$query | .state")"
+          if [[ -z "$existing" ]]; then
+            gh release upload "$RELEASE_TAG" "$RELEASE_DMG" --repo "$GITHUB_REPOSITORY"
+          fi
+          remote="$(gh api "$endpoint" --jq "$query | select(.state == \"uploaded\") | .digest")"
+          if [[ "$remote" != "$digest" ]]; then
+            echo "::error::GitHub asset digest does not match $name"
+            exit 1
+          fi
+          printf 'Verified `%s` on GitHub (%s)\n' "$name" "$digest" >> "$GITHUB_STEP_SUMMARY"
