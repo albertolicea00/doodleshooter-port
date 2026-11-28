@@ -1,11 +1,14 @@
 name: Build release assets
-run-name: Build ${{ inputs.targets }} for ${{ inputs.tag }}
+run-name: Build ${{ inputs.targets || 'all' }} for ${{ inputs.tag || github.ref_name }}
 
 on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
   workflow_dispatch:
     inputs:
       tag:
-        description: Existing GitHub release tag (for example, v2.0.3)
+        description: Git tag to build (for example, v2.0.3)
         required: true
         type: string
       targets:
@@ -14,36 +17,100 @@ on:
         default: all
         options:
           - all
-          - windows-android
+          - windows
+          - android
           - macos
 
 permissions:
   contents: write
 
 concurrency:
-  group: release-assets-${{ inputs.tag }}
+  group: release-assets-${{ inputs.tag || github.ref_name }}
   cancel-in-progress: false
 
 env:
-  RELEASE_TAG: ${{ inputs.tag }}
+  RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
   GODOT_VERSION: 4.6.3-stable
 
+defaults:
+  run:
+    shell: bash
+
 jobs:
-  windows-android:
-    if: inputs.targets != 'macos'
+  prepare:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 5
+    outputs:
+      commit: ${{ steps.release.outputs.commit }}
+      endpoint: ${{ steps.release.outputs.endpoint }}
+      stem: ${{ steps.release.outputs.stem }}
+      windows: ${{ steps.release.outputs.windows }}
+      android: ${{ steps.release.outputs.android }}
+      macos: ${{ steps.release.outputs.macos }}
     steps:
-      - name: Check the target release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY"
+      - name: Validate the tag format
+        run: '[[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]'
 
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
-          ref: refs/tags/${{ inputs.tag }}
+          ref: ${{ github.event_name == 'push' && github.sha || format('refs/tags/{0}', inputs.tag) }}
+          persist-credentials: false
+
+      - name: Find or create the release and select missing assets
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGETS: ${{ inputs.targets || 'all' }}
+        run: |
+          version="$(python3 tools/bump_version.py --version)"
+          code="$(python3 tools/bump_version.py --code)"
+          commit="$(git rev-parse HEAD)"
+          [[ "$RELEASE_TAG" == "v$version" ]]
+          stem="doodleshooter-port-$RELEASE_TAG-$code-release"
+          releases="repos/$GITHUB_REPOSITORY/releases"
+          release_id="$(gh api --paginate "$releases?per_page=100" --jq ".[] | select(.tag_name == \"$RELEASE_TAG\") | .id")"
+          if [[ -z "$release_id" ]]; then
+            release_id="$(gh api "$releases" --method POST --jq .id \
+              -f tag_name="$RELEASE_TAG" -f name="$RELEASE_TAG" -f target_commitish="$commit" \
+              -F draft=true -F generate_release_notes=true)"
+          fi
+          [[ "$release_id" =~ ^[0-9]+$ ]]
+          endpoint="$releases/$release_id"
+          assets="$(gh api "$endpoint" --jq '.assets')"
+          {
+            printf 'commit=%s\n' "$commit"
+            printf 'stem=%s\n' "$stem"
+            printf 'endpoint=%s\n' "$endpoint"
+          } >> "$GITHUB_OUTPUT"
+          for target in windows android macos; do
+            [[ "$TARGETS" == all || "$TARGETS" == "$target" ]] || continue
+            case "$target" in
+              windows) name="$stem.exe.zip" ;;
+              android) name="$stem.apk" ;;
+              macos) name="$stem.dmg" ;;
+            esac
+            state="$(jq -r --arg name "$name" '.[] | select(.name == $name) | .state' <<< "$assets")"
+            case "$state" in
+              '') printf '%s=true\n' "$target" >> "$GITHUB_OUTPUT" ;;
+              uploaded) printf 'Already attached: `%s`\n' "$name" >> "$GITHUB_STEP_SUMMARY" ;;
+              *) echo "::error::Existing asset $name has state $state"; exit 1 ;;
+            esac
+          done
+
+  windows-android:
+    needs: prepare
+    if: needs.prepare.outputs.windows == 'true' || needs.prepare.outputs.android == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      RELEASE_STEM: ${{ needs.prepare.outputs.stem }}
+      RELEASE_ENDPOINT: ${{ needs.prepare.outputs.endpoint }}
+      BUILD_WINDOWS: ${{ needs.prepare.outputs.windows }}
+      BUILD_ANDROID: ${{ needs.prepare.outputs.android }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ needs.prepare.outputs.commit }}
           persist-credentials: false
 
       - name: Install Godot and configure the Android SDK
@@ -58,7 +125,13 @@ jobs:
           mv "$godot_dir/Godot_v${GODOT_VERSION}_linux.x86_64" "$godot_dir/godot"
           echo "$godot_dir" >> "$GITHUB_PATH"
           curl --fail --location --retry 3 "$base/Godot_v${GODOT_VERSION}_export_templates.tpz" -o "$godot_dir/templates.tpz"
-          unzip -qj "$godot_dir/templates.tpz" 'templates/android_release.apk' 'templates/windows_release_x86_64.exe' -d "$templates"
+          if [[ "$BUILD_WINDOWS" == true ]]; then
+            unzip -qj "$godot_dir/templates.tpz" 'templates/windows_release_x86_64.exe' -d "$templates"
+          fi
+          if [[ "$BUILD_ANDROID" != true ]]; then
+            exit 0
+          fi
+          unzip -qj "$godot_dir/templates.tpz" 'templates/android_release.apk' -d "$templates"
           cat > "$settings/editor_settings-4.6.tres" <<EOF
           [gd_resource type="EditorSettings" format=3]
 
@@ -70,19 +143,16 @@ jobs:
           echo "$JAVA_HOME_17_X64/bin" >> "$GITHUB_PATH"
 
       - name: Export and test the Windows ZIP
+        if: env.BUILD_WINDOWS == 'true'
         run: |
-          version="$(python3 tools/bump_version.py --version)"
-          code="$(python3 tools/bump_version.py --code)"
-          [[ "$RELEASE_TAG" == "v$version" ]]
-          stem="doodleshooter-port-$RELEASE_TAG-$code-release"
-          echo "RELEASE_STEM=$stem" >> "$GITHUB_ENV"
           make windows
-          exe="builds/windows/$stem.exe"
+          exe="builds/windows/$RELEASE_STEM.exe"
           [[ "$(head -c 2 "$exe")" == MZ ]]
           zip -j "$exe.zip" "$exe"
           unzip -t "$exe.zip"
 
       - name: Export and verify the signed Android APK
+        if: env.BUILD_ANDROID == 'true'
         env:
           ANDROID_RELEASE_KEYSTORE_B64: ${{ secrets.ANDROID_RELEASE_KEYSTORE_B64 }}
           ANDROID_RELEASE_PROPERTIES_B64: ${{ secrets.ANDROID_RELEASE_PROPERTIES_B64 }}
@@ -106,16 +176,22 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          endpoint="repos/$GITHUB_REPOSITORY/releases/tags/$RELEASE_TAG"
-          for path in "builds/windows/$RELEASE_STEM.exe.zip" "builds/android/$RELEASE_STEM.apk"; do
+          paths=()
+          if [[ "$BUILD_WINDOWS" == true ]]; then
+            paths+=("builds/windows/$RELEASE_STEM.exe.zip")
+          fi
+          if [[ "$BUILD_ANDROID" == true ]]; then
+            paths+=("builds/android/$RELEASE_STEM.apk")
+          fi
+          for path in "${paths[@]}"; do
             name="${path##*/}"
             digest="sha256:$(sha256sum "$path" | cut -d' ' -f1)"
             query=".assets[] | select(.name == \"$name\")"
-            existing="$(gh api "$endpoint" --jq "$query | .state")"
+            existing="$(gh api "$RELEASE_ENDPOINT" --jq "$query | .state")"
             if [[ -z "$existing" ]]; then
               gh release upload "$RELEASE_TAG" "$path" --repo "$GITHUB_REPOSITORY"
             fi
-            remote="$(gh api "$endpoint" --jq "$query | select(.state == \"uploaded\") | .digest")"
+            remote="$(gh api "$RELEASE_ENDPOINT" --jq "$query | select(.state == \"uploaded\") | .digest")"
             if [[ "$remote" != "$digest" ]]; then
               echo "::error::GitHub asset digest does not match $name"
               exit 1
@@ -124,23 +200,17 @@ jobs:
           done
 
   macos:
-    if: inputs.targets != 'windows-android'
+    needs: prepare
+    if: needs.prepare.outputs.macos == 'true'
     runs-on: macos-15
     timeout-minutes: 25
-    defaults:
-      run:
-        shell: bash
+    env:
+      RELEASE_DMG: builds/macos/${{ needs.prepare.outputs.stem }}.dmg
+      RELEASE_ENDPOINT: ${{ needs.prepare.outputs.endpoint }}
     steps:
-      - name: Check the target release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY"
-
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
-          ref: refs/tags/${{ inputs.tag }}
+          ref: ${{ needs.prepare.outputs.commit }}
           persist-credentials: false
 
       - name: Install Godot and the macOS template
@@ -156,34 +226,28 @@ jobs:
 
       - name: Export and verify the universal DMG
         run: |
-          version="$(python3 tools/bump_version.py --version)"
-          code="$(python3 tools/bump_version.py --code)"
-          [[ "$RELEASE_TAG" == "v$version" ]]
-          dmg="builds/macos/doodleshooter-port-$RELEASE_TAG-$code-release.dmg"
-          echo "RELEASE_DMG=$dmg" >> "$GITHUB_ENV"
           make dmg GODOT_BIN="$RUNNER_TEMP/godot/Godot.app/Contents/MacOS/Godot"
-          hdiutil verify "$dmg"
+          hdiutil verify "$RELEASE_DMG"
           mount_dir="$(mktemp -d "$RUNNER_TEMP/dmg.XXXXXX")"
-          hdiutil attach "$dmg" -readonly -nobrowse -mountpoint "$mount_dir"
+          hdiutil attach "$RELEASE_DMG" -readonly -nobrowse -mountpoint "$mount_dir"
           trap 'hdiutil detach "$mount_dir"' EXIT
           app="$mount_dir/doodleshooter-port.app"
           codesign --verify --deep --strict --verbose=2 "$app"
           executable="$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$app/Contents/Info.plist")"
-          lipo -verify_arch x86_64 arm64 "$app/Contents/MacOS/$executable"
+          lipo "$app/Contents/MacOS/$executable" -verify_arch x86_64 arm64
 
       - name: Upload and verify the DMG
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           name="${RELEASE_DMG##*/}"
-          endpoint="repos/$GITHUB_REPOSITORY/releases/tags/$RELEASE_TAG"
           digest="sha256:$(shasum -a 256 "$RELEASE_DMG" | cut -d' ' -f1)"
           query=".assets[] | select(.name == \"$name\")"
-          existing="$(gh api "$endpoint" --jq "$query | .state")"
+          existing="$(gh api "$RELEASE_ENDPOINT" --jq "$query | .state")"
           if [[ -z "$existing" ]]; then
             gh release upload "$RELEASE_TAG" "$RELEASE_DMG" --repo "$GITHUB_REPOSITORY"
           fi
-          remote="$(gh api "$endpoint" --jq "$query | select(.state == \"uploaded\") | .digest")"
+          remote="$(gh api "$RELEASE_ENDPOINT" --jq "$query | select(.state == \"uploaded\") | .digest")"
           if [[ "$remote" != "$digest" ]]; then
             echo "::error::GitHub asset digest does not match $name"
             exit 1
