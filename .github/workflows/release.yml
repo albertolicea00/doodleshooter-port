@@ -164,6 +164,23 @@ jobs:
           printf '%s' "$ANDROID_RELEASE_KEYSTORE_B64" | base64 --decode > keys/release.jks
           printf '%s' "$ANDROID_RELEASE_PROPERTIES_B64" | base64 --decode > keys/release.properties
           unset ANDROID_RELEASE_KEYSTORE_B64 ANDROID_RELEASE_PROPERTIES_B64
+          # GitHub only masks the encoded secrets, so mask the decoded passwords too,
+          # both as written (with Java escapes) and as tools/sign_apk.py reads them.
+          python3 - <<'PY'
+          import sys
+          from pathlib import Path
+          sys.path.insert(0, "tools")
+          from sign_apk import read_properties
+          path = Path("keys/release.properties")
+          names = ("storePassword", "keyPassword")
+          values = {read_properties(path).get(name, "") for name in names}
+          for line in path.read_text(encoding="utf-8").splitlines():
+              key, _, raw = line.partition("=")
+              if key.strip() in names:
+                  values.add(raw.strip())
+          for value in values - {""}:
+              print(f"::add-mask::{value}")
+          PY
           make android-release
           apk="builds/android/$RELEASE_STEM.apk"
           tools="$ANDROID_HOME/build-tools/36.0.0"
