@@ -8,7 +8,7 @@ The name combines **port** and **portable**. *Reproduce the original game first;
 
 The project provides **offline survival**, **offline free-for-all with bots**, **built-in LAN hosting**, and an **experimental online lobby mode**. **It is not yet a complete clone**: reference comparison, complete multiplayer validation, and device verification remain unfinished. See [docs/PARITY.md](docs/PARITY.md) for the full status.
 
-All port UI and project documentation are in English. Original-game attribution appears in the game and in [CREDITS.md](CREDITS.md). The historical upstream source snapshot is preserved unchanged for provenance and contains its own localized strings; it is *not* shipped in the native application.
+All port UI and project documentation are in English. Original-game attribution appears in the game and in [CREDITS.md](CREDITS.md); the reference source's commit history attributes the original development to **Evan Milenko**. The historical upstream source snapshot is preserved unchanged for provenance and contains its own localized strings; it is *not* shipped in the native application.
 
 ## 📑 Contents
 

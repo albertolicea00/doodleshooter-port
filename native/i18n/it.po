@@ -82,6 +82,9 @@ msgstr "[color=#%s]A[/color] / [img=18x18]res://assets/ui/controller-cross.svg[/
 msgid "[url=https://github.com/iifor/doodleshooter]iifor/doodleshooter[/url] on GitHub. This is the source reference, without claiming that the repository owner is the sole original author."
 msgstr "[url=https://github.com/iifor/doodleshooter]iifor/doodleshooter[/url] su GitHub è il codice di riferimento. Il titolare del repository non è indicato come unico autore dell’originale."
 
+msgid "Its commit history attributes the original development to Evan Milenko."
+msgstr "La sua cronologia dei commit attribuisce lo sviluppo originale a Evan Milenko."
+
 msgid "ACCESSIBILITY"
 msgstr "ACCESSIBILITÀ"
 

@@ -82,6 +82,9 @@ msgstr "[color=#%s]A[/color] / [img=18x18]res://assets/ui/controller-cross.svg[/
 msgid "[url=https://github.com/iifor/doodleshooter]iifor/doodleshooter[/url] on GitHub. This is the source reference, without claiming that the repository owner is the sole original author."
 msgstr "GitHub의 [url=https://github.com/iifor/doodleshooter]iifor/doodleshooter[/url]를 소스 참조로 사용했습니다. 저장소 소유자에게 원작의 단독 저작권을 부여하는 것은 아닙니다."
 
+msgid "Its commit history attributes the original development to Evan Milenko."
+msgstr "커밋 기록에 따르면 원작 개발자는 Evan Milenko입니다."
+
 msgid "ACCESSIBILITY"
 msgstr "접근성"
 

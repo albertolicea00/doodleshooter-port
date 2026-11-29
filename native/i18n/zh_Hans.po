@@ -82,6 +82,9 @@ msgstr "[color=#%s]A[/color] / [img=18x18]res://assets/ui/controller-cross.svg[/
 msgid "[url=https://github.com/iifor/doodleshooter]iifor/doodleshooter[/url] on GitHub. This is the source reference, without claiming that the repository owner is the sole original author."
 msgstr "参考源代码为 GitHub 上的 [url=https://github.com/iifor/doodleshooter]iifor/doodleshooter[/url]。仓库所有者并不因此被认定为原版的唯一作者。"
 
+msgid "Its commit history attributes the original development to Evan Milenko."
+msgstr "其提交历史将原版开发归于 Evan Milenko。"
+
 msgid "ACCESSIBILITY"
 msgstr "无障碍"
 

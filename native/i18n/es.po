@@ -71,6 +71,9 @@ msgstr "[color=#%s]A[/color] / [img=18x18]res://assets/ui/controller-cross.svg[/
 msgid "[url=https://github.com/iifor/doodleshooter]iifor/doodleshooter[/url] on GitHub. This is the source reference, without claiming that the repository owner is the sole original author."
 msgstr "[url=https://github.com/iifor/doodleshooter]iifor/doodleshooter[/url] en GitHub. Es el código de referencia. Su propietario no se identifica como único autor del juego original."
 
+msgid "Its commit history attributes the original development to Evan Milenko."
+msgstr "Su historial de commits atribuye el desarrollo original a Evan Milenko."
+
 msgid "\n[color=#%s][i]The Back button is at the very bottom[/i][/color]"
 msgstr "\n[color=#%s][i]El botón para volver está al final de la pantalla[/i][/color]"
 

@@ -1323,7 +1323,7 @@ func show_credits() -> void:
 	_button("OPEN ORIGINAL GAME", func(): OS.shell_open("https://doodleshooter.vercel.app/"))
 	var ref = _credit_section(tr("Reference source"), "")
 	ref.bbcode_enabled = true
-	ref.text = tr("[url=https://github.com/iifor/doodleshooter]iifor/doodleshooter[/url] on GitHub. This is the source reference, without claiming that the repository owner is the sole original author.")
+	ref.text = tr("[url=https://github.com/iifor/doodleshooter]iifor/doodleshooter[/url] on GitHub. This is the source reference, without claiming that the repository owner is the sole original author.") + " " + tr("Its commit history attributes the original development to Evan Milenko.")
 	ref.meta_clicked.connect(func(meta): OS.shell_open(str(meta)))
 	_credit_section(tr("Native adaptation"), tr("Ported by @albertolicea00. Shared Android, iOS, and desktop project built with Godot Engine. District, Jungle and Mexico are original maps, converted with the models for native playback; the original procedural music and effects are rendered from the reference audio generator."))
 	_button("PORT REPOSITORY", func(): OS.shell_open("https://github.com/albertolicea00/doodleshooter-port"))
