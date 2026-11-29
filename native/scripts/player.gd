@@ -451,6 +451,8 @@ func fire() -> void:
 	magazines[weapon_index] -= 1
 	last_attack = weapon_names[weapon_index]
 	cycle_time = 0.85 if weapon_index == 2 else (0.45 if weapon_index == 1 else 0.0)
+	# Aim with the view as it was when the trigger was pulled; the original applies recoil after the shot.
+	var aim: Basis = camera.global_basis
 	camera.rotation.x += [0.009, 0.05, 0.055, 0.0, 0.038, 0.007, 0.07][weapon_index] * 0.55
 	fire_cd = maxf(float(config.interval), 0.85 if weapon_index == 2 else 0.0)
 	recoil = 0.045 if weapon_index in [0, 5] else 0.09
@@ -461,12 +463,12 @@ func fire() -> void:
 	if weapon_index == 6:
 		# The rocket is a friendly projectile that explodes on the first thing it touches.
 		var damage := float(config.damage) + (50.0 if survival else 0.0)
-		game.fire_projectile(parts[6].muzzle.global_position, -camera.global_basis.z, 46.0, damage, true, 5.0)
+		game.fire_projectile(parts[6].muzzle.global_position, -aim.z, 46.0, damage, true, 5.0)
 		return
 	var remote_hits: Dictionary = {}
 	for i in int(config.pellets):
 		var spread: float = config.ads_spread if aiming else config.spread
-		var direction = (-camera.global_basis.z + camera.global_basis.x * randf_range(-spread, spread) + camera.global_basis.y * randf_range(-spread, spread)).normalized()
+		var direction = (-aim.z + aim.x * randf_range(-spread, spread) + aim.y * randf_range(-spread, spread)).normalized()
 		var hit = ray(300, direction)
 		var end = camera.global_position + direction * 90.0
 		if not hit.is_empty():

@@ -2980,7 +2980,6 @@ func run_smoke() -> void:
 	player.switch_weapon(2)
 	player.aiming = true
 	player.camera.look_at(head.global_position)
-	player.camera.rotation.x -= 0.055 * 0.55
 	player.fire_cd = 0.0
 	player.fire()
 	assert(is_equal_approx(target.hp, 400.0), "A Survival sniper headshot must deal 600 damage")
@@ -2992,13 +2991,12 @@ func run_smoke() -> void:
 		player.position = target.position + Vector3.BACK * shot_range
 		await get_tree().physics_frame
 		player.camera.look_at(head.global_position)
-		player.camera.rotation.x -= 0.05 * 0.55
 		player.fire_cd = 0.0
 		player.cycle_time = 0.0
 		target.hp = 1000.0
-		player.fire()
 		var pellet_hit = player.ray(20)
 		assert(not pellet_hit.is_empty() and pellet_hit.collider == head, "The shotgun test must aim at the head hitbox")
+		player.fire()
 		var distance := player.camera.global_position.distance_to(pellet_hit.position)
 		var expected_damage := 432.0 if shot_range < 6.0 else 342.0 * (1.0 - (distance - 11.0) / 21.0)
 		assert(is_equal_approx(1000.0 - target.hp, expected_damage), "Only close shotgun hits must gain damage in Survival")
