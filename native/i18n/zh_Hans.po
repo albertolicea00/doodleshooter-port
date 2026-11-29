@@ -1191,3 +1191,63 @@ msgstr "局域网 · 主机 IP：%s"
 
 msgid "Online server: %s · lobby %s"
 msgstr "在线服务器：%s · 房间 %s"
+
+msgid "Online host · lobby %s"
+msgstr "在线主机 · 大厅 %s"
+
+msgid "Online · lobby %s · connected directly to the host"
+msgstr "在线 · 大厅 %s · 已直连主机"
+
+msgid "Free for all · up to 12 players · players connect directly, like the original game"
+msgstr "自由混战 · 最多 12 名玩家 · 玩家直接互连，与原版游戏相同"
+
+msgid "Custom lobby server (optional)"
+msgstr "自定义大厅服务器（可选）"
+
+msgid "Open a room on this device and share its code with friends, or list it publicly. Keep the game open while others play."
+msgstr "在此设备上开设房间并把代码分享给朋友，或公开列出。其他人游戏时请保持游戏开启。"
+
+msgid "Joining lobby %s…"
+msgstr "正在加入大厅 %s…"
+
+msgid "Looking for open public lobbies…"
+msgstr "正在寻找开放的公开大厅…"
+
+msgid "Opening an online lobby…"
+msgstr "正在开设在线大厅…"
+
+msgid "No open public lobbies · opening one for you…"
+msgstr "暂无开放的公开大厅 · 正在为你开一个…"
+
+msgid "No public lobbies are open right now."
+msgstr "目前没有开放的公开大厅。"
+
+msgid "Could not open a lobby on this device."
+msgstr "无法在此设备上开设大厅。"
+
+msgid "Could not reach the online matchmaking service. Check your Internet connection."
+msgstr "无法连接在线匹配服务。请检查你的网络连接。"
+
+msgid "Lost the connection to the online matchmaking service."
+msgstr "与在线匹配服务的连接已断开。"
+
+msgid "The online matchmaking service refused the connection."
+msgstr "在线匹配服务拒绝了连接。"
+
+msgid "All public lobbies are busy. Host a private one."
+msgstr "所有公开大厅都已占用。请开设私人大厅。"
+
+msgid "Could not reserve a lobby code. Try again."
+msgstr "无法预留大厅代码。请重试。"
+
+msgid "No lobby with that code. Check the code with your friend."
+msgstr "没有该代码对应的大厅。请和朋友核对代码。"
+
+msgid "Online play needs the WebRTC library, which is missing from this build."
+msgstr "在线游戏需要 WebRTC 库，但此版本中缺少该库。"
+
+msgid "Found the lobby but could not connect. One of you may be on a network that blocks direct connections."
+msgstr "找到了大厅但无法连接。你们中可能有人处于阻止直连的网络。"
+
+msgid "Lost the connection to the lobby host."
+msgstr "与大厅主机的连接已断开。"

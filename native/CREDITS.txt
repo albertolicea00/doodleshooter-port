@@ -14,6 +14,8 @@ No game-code license file was found in the reference revision. This project does
 
 Original web dependencies: **Three.js** and **PeerJS**. Their embedded copyright and license notices remain in `reference/upstream/vendor/`. Those dependencies are not included in the native executable.
 
+Online play uses the public **PeerJS** signalling service (`0.peerjs.com`), as the original does, and public STUN servers from Google and Cloudflare. Direct connections use **webrtc-native** 1.2.2 by the Godot Engine contributors (https://github.com/godotengine/webrtc-native, MIT), which bundles **libdatachannel** and **libjuice** by Paul-Louis Ageneau (MPL-2.0; source code at https://github.com/paullouisageneau/libdatachannel and https://github.com/paullouisageneau/libjuice), **libsrtp** (BSD-3-Clause), **usrsctp** (BSD-3-Clause), **Mbed TLS** (Apache-2.0), and **plog** (MIT). Their license texts are included under Full credits & notices.
+
 Native engine: **Godot Engine**, https://godotengine.org/, under the MIT license. Engine license and component notices: https://godotengine.org/license/ and https://godotengine.org/license/thirdparty/. Attribution is available in the game's Credits menu, and this document is bundled as `CREDITS.txt`.
 
 The original procedural soundtrack and sound effects are rendered from the unchanged reference audio generator for native playback. Both map compositions, their arrangements, and effect designs remain credited to the original game creators. The build-only audio renderer uses node-web-audio-api (IRCAM, BSD-3-Clause); it is not part of the native runtime.

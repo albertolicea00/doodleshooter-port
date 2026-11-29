@@ -143,7 +143,10 @@ var capture_mode = false
 var network: DoodleNetwork
 var remote_players: Dictionary = {}
 var player_name = "Doodler"
-var server_url = "ws://127.0.0.1:8911"
+# Empty means the default serverless PeerJS lobbies; a ws:// URL uses a custom lobby server.
+var server_url = ""
+var online: DoodleOnline
+var online_quick = false
 var online_spawn = 0
 var death_timer = 0.0
 var online_results: Array = []
@@ -200,8 +203,17 @@ func _ready() -> void:
 	add_child(network)
 	network.received.connect(_network_packet)
 	network.failed.connect(_network_failure)
+	online = DoodleOnline.new()
+	add_child(online)
+	online.hosted.connect(_online_hosted)
+	online.joined.connect(func(channel, code): network.connect_channel(channel, code, {"type": "join", "code": code}))
+	online.scanned.connect(_online_scanned)
+	online.failed.connect(_network_failure)
 	player_name = preferences.get_value("online", "name", "Doodler")
-	server_url = preferences.get_value("online", "url", "ws://10.0.2.2:8911" if OS.has_feature("android") else "ws://127.0.0.1:8911")
+	server_url = preferences.get_value("online", "url", "")
+	# Earlier versions saved their local development server as the default.
+	if server_url in ["ws://127.0.0.1:8911", "ws://10.0.2.2:8911"]:
+		server_url = ""
 	_setup_ui()
 	replay.attach(self)
 	replay.update_outline(outline_bold == 1)
@@ -657,6 +669,8 @@ func _toggle(text: String, value: bool, callback: Callable) -> void:
 func _close_network() -> void:
 	if network != null:
 		network.close()
+	if online != null:
+		online.close()
 	if is_instance_valid(lan_server):
 		lan_server.stop()
 		lan_server.queue_free()
@@ -1369,6 +1383,11 @@ func show_credit_notices() -> void:
 		paragraphs.append(tr(paragraph))
 	paragraphs.append(FileAccess.get_file_as_string("res://assets/fonts/PatrickHand-OFL.txt"))
 	paragraphs.append(FileAccess.get_file_as_string("res://assets/fonts/DoodleshooterFallback-OFL.txt"))
+	# Online play's WebRTC extension and the libraries it bundles.
+	for notice in ["webrtc-native", "libdatachannel", "libjuice", "libsrtp", "usrsctp", "mbedtls", "plog"]:
+		var path = "res://addons/webrtc_native/LICENSE." + notice
+		if FileAccess.file_exists(path):
+			paragraphs.append(FileAccess.get_file_as_string(path))
 	show_license(tr("Full credits & notices"), "\n\n".join(paragraphs))
 
 func _cancel_update_request() -> void:
@@ -1789,8 +1808,12 @@ func pause_menu() -> void:
 	main_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 
 func _connection_text() -> String:
+	if is_instance_valid(lan_server) and lan_server.code != "LAN":
+		return tr("Online host · lobby %s") % lan_server.code
 	if is_instance_valid(lan_server):
 		return tr("LAN host · your IP: %s") % _local_ip_text()
+	if network.endpoint.begins_with("peerjs:"):
+		return tr("Online · lobby %s · connected directly to the host") % network.code
 	var address = network.endpoint.trim_prefix("ws://").trim_prefix("wss://")
 	if network.code == "LAN":
 		return tr("LAN · host IP: %s") % address.trim_suffix(":%d" % DoodleLanServer.PORT)
@@ -3487,7 +3510,7 @@ func _show_online_custom_maps() -> void:
 func show_online_menu() -> void:
 	_close_network()
 	playing = false
-	_clear_menu(tr("Play online"), tr("Free for all · 10 players · first to 20 kills · Connect to a native lobby server"))
+	_clear_menu(tr("Play online"), tr("Free for all · up to 12 players · players connect directly, like the original game"))
 	menu.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	menu.custom_minimum_size.x = 1160
 	menu.offset_left = -580
@@ -3505,13 +3528,13 @@ func show_online_menu() -> void:
 	name_input.custom_minimum_size = Vector2(240, 48)
 	top_inputs.add_child(name_input)
 	server_input = LineEdit.new()
-	server_input.placeholder_text = tr("wss://your-lobby-server")
+	server_input.placeholder_text = tr("Custom lobby server (optional)")
 	server_input.text = server_url
 	server_input.custom_minimum_size = Vector2(360, 48)
 	top_inputs.add_child(server_input)
 	_online_map_selector(top_inputs)
 	var start = menu_items.get_child_count()
-	_credit_section(tr("Create a lobby"), tr("Open a new room on the lobby server and share its code with friends, or list it publicly."))
+	_credit_section(tr("Create a lobby"), tr("Open a room on this device and share its code with friends, or list it publicly. Keep the game open while others play."))
 	_button("CREATE PRIVATE LOBBY", func(): connect_online({"type": "host", "public": false, "map": online_map_key}), "AltButton")
 	_button("CREATE PUBLIC LOBBY", func(): connect_online({"type": "host", "public": true, "map": online_map_key}))
 	var split = menu_items.get_child_count()
@@ -3539,9 +3562,61 @@ func connect_online(request: Dictionary) -> void:
 	preferences.set_value("online", "name", player_name)
 	preferences.set_value("online", "url", server_url)
 	preferences.save(save_path)
+	if server_url.is_empty():
+		_connect_peerjs(request)
+		return
 	network.connect_lobby(server_url, request)
 	_clear_menu(tr("Connecting…"), tr("Contacting the lobby server"))
 	_button("CANCEL", show_main_menu, "AltButton")
+
+func _online_status(text: String) -> void:
+	_clear_menu(tr("Connecting…"), text)
+	_button("CANCEL", show_online_menu, "AltButton")
+
+func _connect_peerjs(request: Dictionary) -> void:
+	lobby_return = show_online_menu
+	match request.type:
+		"host":
+			_host_online(request.public)
+		"join":
+			online.join(request.code)
+			_online_status(tr("Joining lobby %s…") % request.code.to_upper())
+		"quick", "list":
+			online_quick = request.type == "quick"
+			online.scan()
+			_online_status(tr("Looking for open public lobbies…"))
+
+func _host_online(is_public: bool) -> void:
+	_close_network()
+	lan_server = DoodleLanServer.new()
+	add_child(lan_server)
+	if lan_server.start(0, "127.0.0.1") != OK:
+		_network_failure("Could not open a lobby on this device.")
+		return
+	lan_server.public = is_public
+	online.host(lan_server, is_public)
+	_online_status(tr("Opening an online lobby…"))
+
+func _online_hosted(code: String) -> void:
+	if not is_instance_valid(lan_server):
+		return
+	lan_server.code = code
+	network.connect_lobby("ws://127.0.0.1:%d" % lan_server.listener.get_local_port(), {"type": "host", "map": online_map_key, "minutes": lan_minutes, "bots": 0, "difficulty": lan_bot_difficulty})
+
+func _online_scanned(rooms: Array) -> void:
+	var open = rooms.filter(func(room): return room.get("open", false))
+	if online_quick:
+		if open.is_empty():
+			_host_online(true)
+			_online_status(tr("No open public lobbies · opening one for you…"))
+		else:
+			_connect_peerjs({"type": "join", "code": open[0].code})
+		return
+	_clear_menu(tr("Public lobbies"), tr("Choose an open room") if not open.is_empty() else tr("No public lobbies are open right now."))
+	for room in open:
+		var code: String = room.code
+		_button("%s · %s · %s · %d/12" % [code, str(room.get("host", "")).strip_escapes().left(24), tr(map_info(str(room.get("map", "district"))).name), clampi(int(room.get("players", 0)), 0, 12)], func(): _connect_peerjs({"type": "join", "code": code}))
+	_back_button(show_online_menu, "BACK TO ONLINE")
 
 func show_lobby() -> void:
 	if network.in_match or starting:

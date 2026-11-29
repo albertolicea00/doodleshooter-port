@@ -1191,3 +1191,63 @@ msgstr "LAN · 호스트 IP: %s"
 
 msgid "Online server: %s · lobby %s"
 msgstr "온라인 서버: %s · 로비 %s"
+
+msgid "Online host · lobby %s"
+msgstr "온라인 호스트 · 로비 %s"
+
+msgid "Online · lobby %s · connected directly to the host"
+msgstr "온라인 · 로비 %s · 호스트에 직접 연결됨"
+
+msgid "Free for all · up to 12 players · players connect directly, like the original game"
+msgstr "개인전 · 최대 12명 · 원작처럼 플레이어끼리 직접 연결"
+
+msgid "Custom lobby server (optional)"
+msgstr "사용자 지정 로비 서버 (선택)"
+
+msgid "Open a room on this device and share its code with friends, or list it publicly. Keep the game open while others play."
+msgstr "이 기기에서 방을 열고 코드를 친구와 공유하거나 공개하세요. 다른 사람이 플레이하는 동안 게임을 열어 두세요."
+
+msgid "Joining lobby %s…"
+msgstr "로비 %s 참가 중…"
+
+msgid "Looking for open public lobbies…"
+msgstr "열린 공개 로비를 찾는 중…"
+
+msgid "Opening an online lobby…"
+msgstr "온라인 로비를 여는 중…"
+
+msgid "No open public lobbies · opening one for you…"
+msgstr "열린 공개 로비가 없음 · 새로 여는 중…"
+
+msgid "No public lobbies are open right now."
+msgstr "지금 열린 공개 로비가 없습니다."
+
+msgid "Could not open a lobby on this device."
+msgstr "이 기기에서 로비를 열 수 없습니다."
+
+msgid "Could not reach the online matchmaking service. Check your Internet connection."
+msgstr "온라인 매칭 서비스에 연결할 수 없습니다. 인터넷 연결을 확인하세요."
+
+msgid "Lost the connection to the online matchmaking service."
+msgstr "온라인 매칭 서비스와의 연결이 끊어졌습니다."
+
+msgid "The online matchmaking service refused the connection."
+msgstr "온라인 매칭 서비스가 연결을 거부했습니다."
+
+msgid "All public lobbies are busy. Host a private one."
+msgstr "모든 공개 로비가 사용 중입니다. 비공개 로비를 만드세요."
+
+msgid "Could not reserve a lobby code. Try again."
+msgstr "로비 코드를 예약할 수 없습니다. 다시 시도하세요."
+
+msgid "No lobby with that code. Check the code with your friend."
+msgstr "해당 코드의 로비가 없습니다. 친구와 코드를 확인하세요."
+
+msgid "Online play needs the WebRTC library, which is missing from this build."
+msgstr "온라인 플레이에는 WebRTC 라이브러리가 필요하지만 이 빌드에는 없습니다."
+
+msgid "Found the lobby but could not connect. One of you may be on a network that blocks direct connections."
+msgstr "로비를 찾았지만 연결할 수 없습니다. 둘 중 한 명이 직접 연결을 차단하는 네트워크에 있을 수 있습니다."
+
+msgid "Lost the connection to the lobby host."
+msgstr "로비 호스트와의 연결이 끊어졌습니다."

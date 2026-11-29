@@ -33,6 +33,15 @@ func connect_lobby(url: String, request: Dictionary) -> void:
 	connecting = true
 	timeout = 12.0
 
+# Online lobbies: the "socket" is a WebRTC channel to the hosting player (DoodlePeerChannel).
+func connect_channel(channel: DoodlePeerChannel, lobby_code: String, request: Dictionary) -> void:
+	close()
+	endpoint = "peerjs:" + lobby_code
+	pending = request
+	socket = channel
+	connecting = true
+	timeout = 20.0
+
 func close() -> void:
 	socket.close()
 	socket = WebSocketPeer.new()
@@ -64,7 +73,7 @@ func _process(delta: float) -> void:
 		timeout -= delta
 		if timeout <= 0:
 			close()
-			failed.emit("Server connection timed out. Check the URL and server.")
+			failed.emit("Found the lobby but could not connect. One of you may be on a network that blocks direct connections." if endpoint.begins_with("peerjs:") else "Server connection timed out. Check the URL and server.")
 			return
 	var state = socket.get_ready_state()
 	if state == WebSocketPeer.STATE_CLOSED:
@@ -72,7 +81,7 @@ func _process(delta: float) -> void:
 			connected = false
 			connecting = false
 			in_match = false
-			failed.emit("Disconnected from the lobby server.")
+			failed.emit("Lost the connection to the lobby host." if endpoint.begins_with("peerjs:") else "Disconnected from the lobby server.")
 		return
 	while socket.get_available_packet_count() > 0:
 		var packet = JSON.parse_string(socket.get_packet().get_string_from_utf8())

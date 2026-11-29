@@ -53,7 +53,7 @@ To display touch controls on desktop:
 make touch
 ```
 
-- **Offline** and **LAN** modes work out of the box with no extra server; **Online** mode requires the separate lobby server described below.
+- **Offline** and **LAN** modes work out of the box. **Online** mode uses the public PeerJS service like the original, so it needs Internet access but no server of your own.
 - Run `make help` for all targets. Override executables on the command line with `GODOT_BIN`, `PYTHON`, `ADB`, `NODE`, or `NPM`.
 
 ## 🕹️ Controls
@@ -163,27 +163,28 @@ Both modes work without Internet access or a server. *The bot mode is a port fea
 
 ## 🌐 Experimental online play
 
-Run the native lobby server with **Python 3.11+**:
+**Play online** works like the original game: there is no game server of ours. The public **PeerJS** signalling service (`0.peerjs.com`) only introduces players; they then connect directly over **WebRTC** data channels, and the hosting player's device runs the match (the same room authority as LAN hosting).
+
+- **Lobby codes** are PeerJS IDs under a port-only prefix (`doodleshooterport-`), so port lobbies never mix with the original's web lobbies. Private lobbies get a random five-character code; public lobbies claim one of sixteen slots (`PUB0`–`PUB15`).
+- **Quick play** asks every public slot at once and joins the open room with the most players, or opens a public lobby if none is open (as the original does). **Browse public lobbies** lists the open rooms.
+- **Rooms**: up to 12 slots, late joining, host-selected map, 5–30-minute matches, and optional host-simulated bots. The host must keep the game open; there is no host migration in this mode yet.
+- **WebRTC library**: the official Godot extension `godotengine/webrtc-native` (MIT) is downloaded by `make webrtc` (pinned release and SHA-256) into `native/addons/webrtc_native/`, which is not checked in. `make import`, every export target, and `make check` fetch it automatically.
+- **Status**: signalling against the live `0.peerjs.com`, WebRTC channels between two Godot processes, lobby creation, public-slot claiming, lobby listing, and joining are tested on one computer. *A match between two devices over the Internet has not been verified.* Cross-play with the original's web lobbies is not implemented.
+
+> **Known limitation** *(shared with the original)*: connections use public **STUN** servers only (Google and Cloudflare) with no **TURN** relay. Players behind strict NAT (*some mobile carriers or corporate Wi-Fi*) may fail to connect; switching one player to another network usually helps. On the development Mac (Wi-Fi and Ethernet on the same subnet), connections between two copies of the game on that one computer often failed with STUN enabled and succeeded without it; this has not been checked on separate devices.
+
+### 🧪 Custom lobby server (development)
+
+Typing a `ws://` URL in the **Custom lobby server** field uses the separate Python lobby server instead of PeerJS. Leave the field empty for normal online play. Run it with **Python 3.11+**:
 
 ```sh
 make server-deps
 make server
 ```
 
-- **Default bind**: `127.0.0.1:8911`. Set `DOODLE_BIND=0.0.0.0` to expose it to other devices on your network (*the built-in LAN menu does not need this server*).
-- **Client URLs** (in **Play online**):
-  - Same desktop: `ws://127.0.0.1:8911`
-  - Android emulator: `ws://10.0.2.2:8911`
-  - Phone on LAN: `ws://<server-lan-ip>:8911`
-- **Features & status**: public/private lobbies, room codes, quick play, 10-player rooms, late joining, 20-kill / 10-minute matches, respawning, and host migration. Server protocol tests pass; *a full match between Godot clients has not been verified*. There is no hosted matchmaking service or web-lobby interoperability. The server caps reported damage but trusts client hit reports and movement.
-
-### 🔗 How the original connects, and the planned native version
-
-The original game has no game server of its own. It uses the public **PeerJS** signalling service (`0.peerjs.com`) only to introduce players, then connects them directly over **WebRTC** data channels where the host player's device is the authority. Lobby codes are PeerJS IDs, and quick play checks sixteen public slots (`PUB0`–`PUB15`).
-
-The port plans the same approach: first a port-only mode with its own ID prefix, then a separate cross-play mode joining the original's web lobbies with only its maps and weapons. **Not implemented yet** — it requires bundling the official Godot WebRTC extension (`godotengine/webrtc-native`, MIT), which is waiting for approval.
-
-> **Known limitation** *(shared with the original)*: connections use public **STUN** servers only (Google and Cloudflare) with no **TURN** relay. Players behind strict NAT (*some mobile carriers or corporate Wi-Fi*) may fail to connect; switching one player to another network usually helps.
+- **Default bind**: `127.0.0.1:8911`. Set `DOODLE_BIND=0.0.0.0` to expose it to other devices on your network.
+- **Client URLs**: same desktop `ws://127.0.0.1:8911`; Android emulator `ws://10.0.2.2:8911`; phone on LAN `ws://<server-lan-ip>:8911`.
+- **Features & status**: public/private lobbies, room codes, quick play, 10-player rooms, late joining, 20-kill / 10-minute matches, respawning, and host migration. Server protocol tests pass; *a full match between Godot clients has not been verified*. The server caps reported damage but trusts client hit reports and movement.
 
 ## 🍎 iOS
 
@@ -228,7 +229,7 @@ make check
 make test-server
 ```
 
-- `make check` verifies reference hashes, imports the project, rejects engine/script errors, and runs headless gameplay, bot-match, menu-routing, native LAN protocol, and two-process LAN checks (*covering weapons, parries, grappling, multitouch, enemy hitboxes, boss projectiles, bot-vs-bot fire, melee, respawns, and kill limits*).
+- `make check` verifies reference hashes, imports the project, rejects engine/script errors, and runs headless gameplay, bot-match, menu-routing, native LAN protocol, online lobby (local PeerJS stand-in and WebRTC), and two-process LAN checks (*covering weapons, parries, grappling, multitouch, enemy hitboxes, boss projectiles, bot-vs-bot fire, melee, respawns, and kill limits*).
 - Run `make server-deps` before `make test-server` to install WebSocket lobby test dependencies.
 - Desktop and Android-emulator still frames of the menus, HUD, and touch layout have been captured and inspected. *Physical-device play, physical touch, and gameplay visual parity against the original remain unverified.* See [docs/VALIDATION.md](docs/VALIDATION.md).
 
@@ -256,7 +257,7 @@ Screenshots are written to `builds/validation/` (*override with `DOODLE_CAPTURE_
 
 - **Engine & language**: **Godot 4.6.3** (`GL Compatibility` renderer) & **GDScript**
 - **Targets**: **Android** (`ARM64` / `x86_64`), **iOS** (*deferred*), **Windows**, **Linux**, and **macOS**
-- **Online lobby server**: **Python 3.11+** (`websockets`)
+- **Online play**: public **PeerJS** signalling and **WebRTC** through `godotengine/webrtc-native` 1.2.2; optional development lobby server in **Python 3.11+** (`websockets`)
 - **Asset conversion & audio rendering**: **Node.js**, local **Three.js** reference generators, `ffmpeg`, and `Makefile` scripts
 
 ## 📁 Reference and layout
