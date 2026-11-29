@@ -1179,3 +1179,15 @@ msgstr "• %d bots"
 
 msgid "• 1 bot"
 msgstr "• 1 bot"
+
+msgid "Paused?"
+msgstr "Pausado?"
+
+msgid "LAN host · your IP: %s"
+msgstr "Anfitrião LAN · seu IP: %s"
+
+msgid "LAN · host IP: %s"
+msgstr "LAN · IP do anfitrião: %s"
+
+msgid "Online server: %s · lobby %s"
+msgstr "Servidor online: %s · sala %s"

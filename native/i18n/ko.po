@@ -1179,3 +1179,15 @@ msgstr "• 봇 %d명"
 
 msgid "• 1 bot"
 msgstr "• 봇 1명"
+
+msgid "Paused?"
+msgstr "일시정지?"
+
+msgid "LAN host · your IP: %s"
+msgstr "LAN 호스트 · 내 IP: %s"
+
+msgid "LAN · host IP: %s"
+msgstr "LAN · 호스트 IP: %s"
+
+msgid "Online server: %s · lobby %s"
+msgstr "온라인 서버: %s · 로비 %s"

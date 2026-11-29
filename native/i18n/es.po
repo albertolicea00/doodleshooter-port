@@ -1216,3 +1216,15 @@ msgstr "{DESLIZAR}"
 
 msgid "{DASH}"
 msgstr "{IMPULSO}"
+
+msgid "Paused?"
+msgstr "¿Pausa?"
+
+msgid "LAN host · your IP: %s"
+msgstr "Anfitrión LAN · tu IP: %s"
+
+msgid "LAN · host IP: %s"
+msgstr "LAN · IP del anfitrión: %s"
+
+msgid "Online server: %s · lobby %s"
+msgstr "Servidor online: %s · sala %s"

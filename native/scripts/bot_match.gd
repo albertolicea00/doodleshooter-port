@@ -121,11 +121,8 @@ func damage(id: String, amount: float, attacker: String) -> void:
 		game.hit_marker = 0.15 if attacker == "player" else game.hit_marker
 		if bot.hp > 0:
 			return
-		bot.alive = false
-		bot.model.visible = false
-		bot.collision_layer = 0
+		bot.die()
 		bot.respawn_time = 2.5
-		game.burst(bot.position + Vector3.UP, 1, 24)
 	scores[id].deaths += 1
 	if attacker != id:
 		scores[attacker].kills += 1

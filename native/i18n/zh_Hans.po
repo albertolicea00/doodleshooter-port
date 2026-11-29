@@ -1179,3 +1179,15 @@ msgstr "• %d 个机器人"
 
 msgid "• 1 bot"
 msgstr "• 1 个机器人"
+
+msgid "Paused?"
+msgstr "暂停？"
+
+msgid "LAN host · your IP: %s"
+msgstr "局域网主机 · 你的 IP：%s"
+
+msgid "LAN · host IP: %s"
+msgstr "局域网 · 主机 IP：%s"
+
+msgid "Online server: %s · lobby %s"
+msgstr "在线服务器：%s · 房间 %s"

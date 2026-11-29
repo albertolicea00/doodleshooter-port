@@ -40,8 +40,12 @@ func run() -> void:
 	if host:
 		await create_timer(2.2).timeout
 		game.player.last_attack = "sniper"
-		game.remote_players.values()[0].take_damage(150)
+		var victim: DoodleRemotePlayer = game.remote_players.values()[0]
+		var effects_before = game.effects.size()
+		victim.take_damage(150)
 		await wait_for(func(): return game.network.roster.any(func(p): return p.deaths == 1), "kill scoreboard")
+		# The killed guest leaves a falling corpse behind instead of vanishing.
+		await wait_for(func(): return not victim.model.visible and game.effects.size() > effects_before, "remote death corpse")
 		await wait_for(func(): return game.network.roster.any(func(p): return p.deaths == 1 and p.hp == 120), "guest respawn scoreboard")
 	else:
 		await wait_for(func(): return not game.player.alive, "damage delivery")
@@ -55,5 +59,5 @@ func run() -> void:
 	game.sound.stop_all()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(game.save_path))
 	await create_timer(0.1).timeout
-	print("LAN GAME PASS: %s arena, remote avatar, damage, scoreboard, respawn" % ("host" if host else "guest"))
+	print("LAN GAME PASS: %s arena, remote avatar, damage, death corpse, scoreboard, respawn" % ("host" if host else "guest"))
 	quit()

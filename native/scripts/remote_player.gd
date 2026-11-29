@@ -34,6 +34,8 @@ func update_state(state: Dictionary) -> void:
 	target = ReferenceAssets.vector(state.position)
 	target_yaw = float(state.rotation[1])
 	hp = float(state.hp)
+	if alive and not state.alive and model.visible:
+		die()
 	alive = state.alive
 	collision_layer = 32 if alive else 0
 	model.visible = alive
@@ -51,6 +53,22 @@ func _process(delta: float) -> void:
 		var limb = model.find_child(name, true, false)
 		if limb != null:
 			limb.rotation.x = sin(phase + (PI if name.ends_with("L") else 0)) * minf(0.7, global_position.distance_to(target))
+
+# Like the original players.js ragdoll: the figure falls over in a burst of red ink and leaves a pool.
+func die() -> void:
+	alive = false
+	collision_layer = 0
+	rope.visible = false
+	if model.visible:
+		var corpse = model.duplicate()
+		game.add_child(corpse)
+		corpse.global_transform = model.global_transform
+		var tween = corpse.create_tween()
+		tween.tween_property(corpse, "rotation:x", PI * 0.5, 0.45)
+		game.effects.append({"node": corpse, "life": 9.0})
+		game.burst(global_position + Vector3.UP, 1, 26)
+		game.blood_pool(global_position, randf_range(1.2, 1.8), 1)
+	model.visible = false
 
 func take_damage(amount: float, _point: Vector3 = Vector3.INF) -> void:
 	if alive:

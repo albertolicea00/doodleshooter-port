@@ -1776,8 +1776,9 @@ func pause_menu() -> void:
 	if match_mode == "bots":
 		summary = tr("Offline free for all · %d / %d kills") % [bot_match.scores.player.kills, bot_match.kill_limit]
 	elif network.in_match:
-		summary = tr("Free for all · the match continues while this menu is open")
-	_clear_menu(tr("Paused"), summary)
+		summary = tr("Free for all · the match continues while this menu is open") + "\n" + _connection_text()
+	# Network matches keep running behind this menu, hence the question mark.
+	_clear_menu(tr("Paused?") if network.in_match else tr("Paused"), summary)
 	_button("RESUME", resume_game, "StartButton")
 	if _can_set_offline_speed():
 		_game_speed_choices(tr("Game speed"), game_speed, func(multiplier: float): game_speed = multiplier)
@@ -1786,6 +1787,14 @@ func pause_menu() -> void:
 	main_btn.custom_minimum_size = Vector2(260, 42)
 	main_btn.add_theme_font_size_override("font_size", 20)
 	main_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+
+func _connection_text() -> String:
+	if is_instance_valid(lan_server):
+		return tr("LAN host · your IP: %s") % _local_ip_text()
+	var address = network.endpoint.trim_prefix("ws://").trim_prefix("wss://")
+	if network.code == "LAN":
+		return tr("LAN · host IP: %s") % address.trim_suffix(":%d" % DoodleLanServer.PORT)
+	return tr("Online server: %s · lobby %s") % [address, network.code]
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and playing:
@@ -3680,10 +3689,7 @@ func _network_packet(packet: Dictionary) -> void:
 				var bot: DoodleRemotePlayer = remote_players[packet.id]
 				bot.hp = float(packet.hp)
 				if bot.hp <= 0 and bot.alive:
-					bot.alive = false
-					bot.model.visible = false
-					bot.collision_layer = 0
-					burst(bot.position + Vector3.UP, 1, 24)
+					bot.die()
 		"bot_respawn":
 			if remote_players.has(packet.id) and bot_match.active and bot_match.lan_host:
 				bot_match.respawn_bot(remote_players[packet.id], int(packet.spawn))
