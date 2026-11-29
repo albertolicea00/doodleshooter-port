@@ -24,6 +24,9 @@ for snapshot in (ROOT / 'reference').glob('web-*/manifest.json'):
         if hashlib.sha256((snapshot.parent / relative).read_bytes()).hexdigest() != expected:
             raise SystemExit(f'Deployed reference changed unexpectedly: {relative}')
 print('PASS: reference source hashes')
+if (ROOT / 'CREDITS.md').read_text() != (ROOT / 'native/CREDITS.txt').read_text():
+    raise SystemExit('native/CREDITS.txt differs from CREDITS.md; copy CREDITS.md over it.')
+print('PASS: bundled credits match CREDITS.md')
 
 def run(extra, tag):
     logfile = Path(tempfile.gettempdir()) / f'doodleshooter-check-{tag}.log'
