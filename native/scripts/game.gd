@@ -3947,9 +3947,54 @@ func show_lan_menu() -> void:
 	server_input.text = lan_address
 	server_input.custom_minimum_size.y = 46
 	menu_items.add_child(server_input)
+	# Port addition: rooms announced on this network, tap one to join it.
+	var hosts_row = HBoxContainer.new()
+	hosts_row.add_theme_constant_override("separation", 10)
+	menu_items.add_child(hosts_row)
+	var hosts_title = Label.new()
+	hosts_title.text = tr("Possible hosts:")
+	hosts_row.add_child(hosts_title)
+	var hosts_list = VBoxContainer.new()
+	hosts_list.add_theme_constant_override("separation", 8)
+	hosts_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hosts_row.add_child(hosts_list)
 	_button("JOIN LAN GAME", join_lan_game)
 	_card_wrap(start, split, true)
 	_back_button(show_main_menu)
+	var discovery = DoodleLanServer.Discovery.new()
+	hosts_list.add_child(discovery)
+	var listening = discovery.start() == OK
+	discovery.changed.connect(_show_lan_hosts.bind(hosts_list, discovery, listening))
+	_show_lan_hosts(hosts_list, discovery, listening)
+
+func _show_lan_hosts(list: VBoxContainer, discovery: DoodleLanServer.Discovery, listening: bool) -> void:
+	for child in list.get_children():
+		if child != discovery:
+			child.queue_free()
+	if discovery.hosts.is_empty():
+		var empty = Label.new()
+		empty.text = tr("Searching this network…") if listening else tr("Automatic search is unavailable on this device.")
+		empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		empty.add_theme_font_size_override("font_size", 18)
+		empty.modulate.a = 0.7
+		list.add_child(empty)
+		_fit_menu.call_deferred()
+		return
+	for key in discovery.hosts:
+		var packet: Dictionary = discovery.hosts[key].packet
+		var address: String = discovery.hosts[key].address.trim_suffix(":%d" % DoodleLanServer.PORT)
+		var map_name = str(packet.get("map", ""))
+		for entry in MAPS:
+			if entry.key == map_name:
+				map_name = entry.name
+		var label = "%s · %s · %d/12 · %s" % [str(packet.get("name", "Doodler")).strip_escapes().left(24), map_name.left(24), clampi(int(packet.get("players", 1)), 0, 12), address]
+		if packet.get("started", false):
+			label += tr(" · in progress")
+		var button = _button("", func(): server_input.text = address; join_lan_game(), "AltButton")
+		button.text = label
+		button.clip_text = true
+		button.reparent(list)
+	_fit_menu.call_deferred()
 
 func save_player_name() -> void:
 	player_name = name_input.text.strip_edges().left(24)

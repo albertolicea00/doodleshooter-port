@@ -1191,3 +1191,15 @@ msgstr "LAN · Host-IP: %s"
 
 msgid "Online server: %s · lobby %s"
 msgstr "Online-Server: %s · Lobby %s"
+
+msgid "Possible hosts:"
+msgstr "Mögliche Hosts:"
+
+msgid "Searching this network…"
+msgstr "Suche in diesem Netzwerk…"
+
+msgid "Automatic search is unavailable on this device."
+msgstr "Die automatische Suche ist auf diesem Gerät nicht verfügbar."
+
+msgid " · in progress"
+msgstr " · läuft"

@@ -1191,3 +1191,15 @@ msgstr "LAN · 호스트 IP: %s"
 
 msgid "Online server: %s · lobby %s"
 msgstr "온라인 서버: %s · 로비 %s"
+
+msgid "Possible hosts:"
+msgstr "가능한 호스트:"
+
+msgid "Searching this network…"
+msgstr "이 네트워크에서 검색 중…"
+
+msgid "Automatic search is unavailable on this device."
+msgstr "이 기기에서는 자동 검색을 사용할 수 없습니다."
+
+msgid " · in progress"
+msgstr " · 진행 중"

@@ -38,6 +38,20 @@ func run() -> void:
 	var host = client(url, {"type": "host", "map": "mexico"})
 	var lobby = await host.receive("lobby")
 	assert(lobby.code == "LAN" and lobby.map == "mexico")
+	# Hosts announce the room so guests can list it without typing the IP.
+	var discovery = DoodleLanServer.Discovery.new()
+	root.add_child(discovery)
+	assert(discovery.start(0, "127.0.0.1") == OK)
+	server.beacon_address = "127.0.0.1"
+	server.beacon_port = discovery.socket.get_local_port()
+	server.beacon_time = 0
+	var until = Time.get_ticks_msec() + 3000
+	while discovery.hosts.is_empty() and Time.get_ticks_msec() < until:
+		await process_frame
+	var found: Dictionary = discovery.hosts.get("127.0.0.1:%d" % server.listener.get_local_port(), {})
+	assert(not found.is_empty(), "LAN discovery must list the announcing host")
+	assert(found.packet.map == "mexico" and found.packet.players == 1 and not found.packet.started)
+	discovery.queue_free()
 	var guest = client(url, {"type": "join", "code": "LAN"})
 	lobby = await guest.receive("lobby")
 	assert(lobby.players.size() == 2)
@@ -99,5 +113,5 @@ func run() -> void:
 	server.stop()
 	server.queue_free()
 	await process_frame
-	print("LAN PASS: native host/client handshake, guest permissions, late join, state relay, shield, damage cap, kills, respawn, self blast, results")
+	print("LAN PASS: native host/client handshake, discovery beacon, guest permissions, late join, state relay, shield, damage cap, kills, respawn, self blast, results")
 	quit()

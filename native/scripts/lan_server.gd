@@ -3,6 +3,9 @@ extends Node
 
 # One device hosts one room. Clients use the same protocol as online lobbies.
 const PORT = 8912
+# Port addition: hosts announce their room over UDP broadcast so guests can list them.
+const DISCOVERY_PORT = 8913
+const DISCOVERY_GAME = "doodleshooter-port"
 const DAMAGE = {"rifle": [19.0, 1.8], "shotgun": [160.0, 1.6], "sniper": [150.0, 1.5], "katana": [55.0, 1.0], "revolver": [48.0, 1.6], "smg": [12.0, 1.6], "deflect": [90.0, 1.0]}
 const INTERVAL = {"rifle": 1.0 / 11, "shotgun": 0.78, "sniper": 0.85, "katana": 0.33, "revolver": 0.3, "smg": 1.0 / 15, "deflect": 0.19}
 var listener = TCPServer.new()
@@ -21,12 +24,17 @@ var remaining = 600.0
 var status_time = 0.0
 var broken: Array = []
 var serial = 0
+var beacon = PacketPeerUDP.new()
+var beacon_address = "255.255.255.255"
+var beacon_port = DISCOVERY_PORT
+var beacon_time = 0.0
 
 func start(port: int = PORT, bind_address: String = "0.0.0.0") -> Error:
 	return listener.listen(port, bind_address)
 
 func stop() -> void:
 	listener.stop()
+	beacon.close()
 	for peer in peers.values():
 		peer.socket.close(1001, "The LAN host closed the room.")
 	peers.clear()
@@ -54,7 +62,21 @@ func roster() -> Array:
 func lobby_info() -> void:
 	broadcast({"type": "lobby", "code": "LAN", "host": host, "public": false, "map": map_key, "started": started, "minutes": match_minutes, "kill_limit": kill_limit, "bots": bot_count, "difficulty": bot_difficulty, "players": roster()})
 
+func announce() -> void:
+	if not listener.is_listening() or host.is_empty() or ended:
+		return
+	if not beacon.is_bound():
+		beacon.set_broadcast_enabled(true)
+		beacon.bind(0)
+	beacon.set_dest_address(beacon_address, beacon_port)
+	var humans = members.values().filter(func(member): return not member.get("bot", false))
+	beacon.put_packet(JSON.stringify({"game": DISCOVERY_GAME, "port": listener.get_local_port(), "name": members[host].name, "map": map_key, "players": humans.size(), "started": started}).to_utf8_buffer())
+
 func _process(delta: float) -> void:
+	beacon_time -= delta
+	if beacon_time <= 0:
+		beacon_time = 1
+		announce()
 	while listener.is_connection_available():
 		var stream = listener.take_connection()
 		if peers.size() >= 16:
@@ -312,3 +334,35 @@ func finish() -> void:
 	var scores = roster()
 	scores.sort_custom(func(a, b): return a.kills > b.kills if a.kills != b.kills else a.deaths < b.deaths)
 	broadcast({"type": "result", "players": scores})
+
+# Listens for host announcements; rooms drop off after a few silent seconds.
+class Discovery extends Node:
+	signal changed
+	var socket = PacketPeerUDP.new()
+	var hosts: Dictionary = {}
+
+	func start(port: int = DISCOVERY_PORT, bind_address: String = "*") -> Error:
+		return socket.bind(port, bind_address)
+
+	# Menu layout reparents this node, so only close the socket when it is freed.
+	func _notification(what: int) -> void:
+		if what == NOTIFICATION_PREDELETE:
+			socket.close()
+
+	func _process(_delta: float) -> void:
+		var now = Time.get_ticks_msec() / 1000.0
+		var dirty = false
+		while socket.is_bound() and socket.get_available_packet_count() > 0:
+			var packet = JSON.parse_string(socket.get_packet().get_string_from_utf8())
+			var address = socket.get_packet_ip()
+			if not packet is Dictionary or packet.get("game") != DISCOVERY_GAME or address.is_empty():
+				continue
+			var key = "%s:%d" % [address, int(packet.get("port", PORT))]
+			dirty = dirty or not hosts.has(key) or hosts[key].packet != packet
+			hosts[key] = {"address": key, "packet": packet, "seen": now}
+		for key in hosts.keys():
+			if now - hosts[key].seen > 3.5:
+				hosts.erase(key)
+				dirty = true
+		if dirty:
+			changed.emit()
