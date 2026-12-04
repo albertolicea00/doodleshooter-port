@@ -1,5 +1,7 @@
 .DS_Store
 native/.godot/
+# Fetched by tools/fetch_webrtc.py (pinned release and SHA-256)
+native/addons/webrtc_native/
 native/.smoke-progress.cfg
 native/.lan-test-*.cfg
 native/export_credentials.cfg

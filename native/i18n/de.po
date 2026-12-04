@@ -1191,3 +1191,63 @@ msgstr "LAN · Host-IP: %s"
 
 msgid "Online server: %s · lobby %s"
 msgstr "Online-Server: %s · Lobby %s"
+
+msgid "Online host · lobby %s"
+msgstr "Online-Host · Lobby %s"
+
+msgid "Online · lobby %s · connected directly to the host"
+msgstr "Online · Lobby %s · direkt mit dem Host verbunden"
+
+msgid "Free for all · up to 12 players · players connect directly, like the original game"
+msgstr "Jeder gegen jeden · bis zu 12 Spieler · Spieler verbinden sich direkt, wie im Originalspiel"
+
+msgid "Custom lobby server (optional)"
+msgstr "Eigener Lobby-Server (optional)"
+
+msgid "Open a room on this device and share its code with friends, or list it publicly. Keep the game open while others play."
+msgstr "Öffne einen Raum auf diesem Gerät und teile den Code mit Freunden oder mach ihn öffentlich. Lass das Spiel offen, während andere spielen."
+
+msgid "Joining lobby %s…"
+msgstr "Betrete Lobby %s…"
+
+msgid "Looking for open public lobbies…"
+msgstr "Suche offene öffentliche Lobbys…"
+
+msgid "Opening an online lobby…"
+msgstr "Öffne eine Online-Lobby…"
+
+msgid "No open public lobbies · opening one for you…"
+msgstr "Keine offenen öffentlichen Lobbys · öffne eine für dich…"
+
+msgid "No public lobbies are open right now."
+msgstr "Gerade ist keine öffentliche Lobby offen."
+
+msgid "Could not open a lobby on this device."
+msgstr "Auf diesem Gerät konnte keine Lobby geöffnet werden."
+
+msgid "Could not reach the online matchmaking service. Check your Internet connection."
+msgstr "Der Online-Vermittlungsdienst ist nicht erreichbar. Prüfe deine Internetverbindung."
+
+msgid "Lost the connection to the online matchmaking service."
+msgstr "Verbindung zum Online-Vermittlungsdienst verloren."
+
+msgid "The online matchmaking service refused the connection."
+msgstr "Der Online-Vermittlungsdienst hat die Verbindung abgelehnt."
+
+msgid "All public lobbies are busy. Host a private one."
+msgstr "Alle öffentlichen Lobbys sind belegt. Erstelle eine private."
+
+msgid "Could not reserve a lobby code. Try again."
+msgstr "Es konnte kein Lobby-Code reserviert werden. Versuch es erneut."
+
+msgid "No lobby with that code. Check the code with your friend."
+msgstr "Keine Lobby mit diesem Code. Prüfe den Code mit deinem Freund."
+
+msgid "Online play needs the WebRTC library, which is missing from this build."
+msgstr "Online-Spiel braucht die WebRTC-Bibliothek, die in dieser Version fehlt."
+
+msgid "Found the lobby but could not connect. One of you may be on a network that blocks direct connections."
+msgstr "Lobby gefunden, aber keine Verbindung möglich. Einer von euch ist vielleicht in einem Netzwerk, das direkte Verbindungen blockiert."
+
+msgid "Lost the connection to the lobby host."
+msgstr "Verbindung zum Lobby-Host verloren."

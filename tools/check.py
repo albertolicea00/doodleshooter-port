@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 import time
 
@@ -27,6 +28,7 @@ print('PASS: reference source hashes')
 if (ROOT / 'CREDITS.md').read_text() != (ROOT / 'native/CREDITS.txt').read_text():
     raise SystemExit('native/CREDITS.txt differs from CREDITS.md; copy CREDITS.md over it.')
 print('PASS: bundled credits match CREDITS.md')
+subprocess.run([sys.executable, str(ROOT / 'tools/fetch_webrtc.py')], check=True)
 
 def run(extra, tag):
     logfile = Path(tempfile.gettempdir()) / f'doodleshooter-check-{tag}.log'
@@ -49,7 +51,9 @@ def run(extra, tag):
         raise SystemExit('FAIL: stairs check did not reach its completion marker')
     if tag == 'lan' and 'LAN PASS:' not in output:
         raise SystemExit('FAIL: native LAN test did not reach its completion marker')
-    print('\n'.join(line for line in output.splitlines() if line.startswith(('SMOKE PASS:', 'LAN PASS:', 'JUNGLE PASS:', 'STAIRS PASS:'))) or f'PASS: {tag}')
+    if tag == 'online' and 'ONLINE PASS:' not in output:
+        raise SystemExit('FAIL: online lobby test did not reach its completion marker')
+    print('\n'.join(line for line in output.splitlines() if line.startswith(('SMOKE PASS:', 'LAN PASS:', 'JUNGLE PASS:', 'STAIRS PASS:', 'ONLINE PASS:'))) or f'PASS: {tag}')
     print(f'Log: {logfile}')
 
 run(['--editor', '--import'], 'import')
@@ -60,6 +64,7 @@ finally:
 run(['--script', str(ROOT / 'tests/jungle.gd')], 'jungle')
 run(['--script', str(ROOT / 'tests/stairs.gd')], 'stairs')
 run(['--script', str(ROOT / 'tests/native_lan.gd')], 'lan')
+run(['--script', str(ROOT / 'tests/peer_online.gd')], 'online')
 
 def run_lan_game():
     """Exercise the actual game scene in two separate engine processes."""

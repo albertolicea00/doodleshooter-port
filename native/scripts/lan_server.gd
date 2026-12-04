@@ -9,6 +9,9 @@ var listener = TCPServer.new()
 var peers: Dictionary = {}
 var members: Dictionary = {}
 var host = ""
+# Online lobbies reuse this authority under their PeerJS code; LAN rooms are always "LAN".
+var code = "LAN"
+var public = false
 const MAPS = ["district", "jungle", "mexico", "castle", "harbor", "pyramid", "station", "forest", "school", "military"]
 var map_key = "district"
 var started = false
@@ -52,7 +55,15 @@ func roster() -> Array:
 	return result
 
 func lobby_info() -> void:
-	broadcast({"type": "lobby", "code": "LAN", "host": host, "public": false, "map": map_key, "started": started, "minutes": match_minutes, "kill_limit": kill_limit, "bots": bot_count, "difficulty": bot_difficulty, "players": roster()})
+	broadcast({"type": "lobby", "code": code, "host": host, "public": public, "map": map_key, "started": started, "minutes": match_minutes, "kill_limit": kill_limit, "bots": bot_count, "difficulty": bot_difficulty, "players": roster()})
+
+# Any WebSocketPeer-like connection, including WebRTC channels from online guests.
+func add_peer(socket) -> void:
+	if peers.size() >= 16:
+		socket.close()
+		return
+	serial += 1
+	peers[str(serial)] = {"socket": socket, "welcomed": false, "name": "Doodler", "age": 0.0}
 
 func _process(delta: float) -> void:
 	while listener.is_connection_available():
@@ -65,8 +76,7 @@ func _process(delta: float) -> void:
 		if socket.accept_stream(stream) != OK:
 			stream.disconnect_from_host()
 			continue
-		serial += 1
-		peers[str(serial)] = {"socket": socket, "welcomed": false, "name": "Doodler", "age": 0.0}
+		add_peer(socket)
 	for id in peers.keys():
 		if not peers.has(id):
 			continue
@@ -146,6 +156,10 @@ func handle(id: String, packet: Dictionary) -> void:
 		peers[id].name = str(packet.get("name", "Doodler")).strip_escapes().strip_edges().left(24)
 		if peers[id].name.is_empty():
 			peers[id].name = "Doodler"
+		return
+	if type == "info":
+		var humans = members.values().filter(func(member): return not member.get("bot", false))
+		send_to(id, {"type": "info", "host": members[host].name if members.has(host) else "", "players": humans.size(), "bots": bot_count, "map": map_key, "started": started, "open": not ended and not host.is_empty() and members.size() + (1 if bot_count > 0 else 0) < 12})
 		return
 	if type in ["host", "join"]:
 		var slots = members.size() + (1 if bot_count > 0 else 0)

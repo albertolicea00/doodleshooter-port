@@ -25,7 +25,7 @@ REPLAY_SECONDS ?= 30
 .PHONY: ipa dmg help import run touch check build android android-release ios windows linux macos \
 	version bump-patch bump-minor bump-major \
 	install-android server-deps server test-server capture-menus record-replay maps map-previews screenshots \
-	assets-reference audio-deps assets-audio controller-motion clean
+	assets-reference audio-deps assets-audio controller-motion webrtc clean
 
 help:
 	@printf '%s\n' \
@@ -59,9 +59,13 @@ help:
 	  'make audio-deps       Install the audio extraction dependencies' \
 	  'make assets-audio     Regenerate the audio assets' \
 	  'make controller-motion Rebuild the macOS/iOS controller gyro GDExtension' \
+	  'make webrtc           Download the pinned WebRTC GDExtension for online play' \
 	  'make clean            Remove Godot import cache and exported packages'
 
-import:
+webrtc:
+	"$(PYTHON)" tools/fetch_webrtc.py
+
+import: webrtc
 	"$(GODOT_BIN)" --headless --path "$(PROJECT)" --editor --import
 
 run: import

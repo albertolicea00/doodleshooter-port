@@ -1191,3 +1191,63 @@ msgstr "LAN · IP dell'host: %s"
 
 msgid "Online server: %s · lobby %s"
 msgstr "Server online: %s · stanza %s"
+
+msgid "Online host · lobby %s"
+msgstr "Host online · stanza %s"
+
+msgid "Online · lobby %s · connected directly to the host"
+msgstr "Online · stanza %s · connesso direttamente all'host"
+
+msgid "Free for all · up to 12 players · players connect directly, like the original game"
+msgstr "Tutti contro tutti · fino a 12 giocatori · i giocatori si collegano direttamente, come nel gioco originale"
+
+msgid "Custom lobby server (optional)"
+msgstr "Server stanze personalizzato (facoltativo)"
+
+msgid "Open a room on this device and share its code with friends, or list it publicly. Keep the game open while others play."
+msgstr "Apri una stanza su questo dispositivo e condividi il codice con gli amici, oppure rendila pubblica. Tieni il gioco aperto mentre gli altri giocano."
+
+msgid "Joining lobby %s…"
+msgstr "Accesso alla stanza %s…"
+
+msgid "Looking for open public lobbies…"
+msgstr "Ricerca di stanze pubbliche aperte…"
+
+msgid "Opening an online lobby…"
+msgstr "Apertura di una stanza online…"
+
+msgid "No open public lobbies · opening one for you…"
+msgstr "Nessuna stanza pubblica aperta · ne apro una per te…"
+
+msgid "No public lobbies are open right now."
+msgstr "Al momento non ci sono stanze pubbliche aperte."
+
+msgid "Could not open a lobby on this device."
+msgstr "Impossibile aprire una stanza su questo dispositivo."
+
+msgid "Could not reach the online matchmaking service. Check your Internet connection."
+msgstr "Impossibile raggiungere il servizio di matchmaking online. Controlla la connessione a Internet."
+
+msgid "Lost the connection to the online matchmaking service."
+msgstr "Connessione al servizio di matchmaking online persa."
+
+msgid "The online matchmaking service refused the connection."
+msgstr "Il servizio di matchmaking online ha rifiutato la connessione."
+
+msgid "All public lobbies are busy. Host a private one."
+msgstr "Tutte le stanze pubbliche sono occupate. Creane una privata."
+
+msgid "Could not reserve a lobby code. Try again."
+msgstr "Impossibile riservare un codice stanza. Riprova."
+
+msgid "No lobby with that code. Check the code with your friend."
+msgstr "Nessuna stanza con quel codice. Controlla il codice con il tuo amico."
+
+msgid "Online play needs the WebRTC library, which is missing from this build."
+msgstr "Il gioco online richiede la libreria WebRTC, che manca in questa versione."
+
+msgid "Found the lobby but could not connect. One of you may be on a network that blocks direct connections."
+msgstr "Stanza trovata ma connessione non riuscita. Uno di voi potrebbe essere su una rete che blocca le connessioni dirette."
+
+msgid "Lost the connection to the lobby host."
+msgstr "Connessione all'host della stanza persa."

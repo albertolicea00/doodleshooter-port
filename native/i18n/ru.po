@@ -1191,3 +1191,63 @@ msgstr "LAN · IP хоста: %s"
 
 msgid "Online server: %s · lobby %s"
 msgstr "Онлайн-сервер: %s · лобби %s"
+
+msgid "Online host · lobby %s"
+msgstr "Онлайн-хост · лобби %s"
+
+msgid "Online · lobby %s · connected directly to the host"
+msgstr "Онлайн · лобби %s · прямое подключение к хосту"
+
+msgid "Free for all · up to 12 players · players connect directly, like the original game"
+msgstr "Каждый сам за себя · до 12 игроков · игроки подключаются напрямую, как в оригинальной игре"
+
+msgid "Custom lobby server (optional)"
+msgstr "Свой сервер лобби (необязательно)"
+
+msgid "Open a room on this device and share its code with friends, or list it publicly. Keep the game open while others play."
+msgstr "Откройте комнату на этом устройстве и поделитесь кодом с друзьями или сделайте её публичной. Не закрывайте игру, пока другие играют."
+
+msgid "Joining lobby %s…"
+msgstr "Вход в лобби %s…"
+
+msgid "Looking for open public lobbies…"
+msgstr "Поиск открытых публичных лобби…"
+
+msgid "Opening an online lobby…"
+msgstr "Открываем онлайн-лобби…"
+
+msgid "No open public lobbies · opening one for you…"
+msgstr "Открытых публичных лобби нет · открываем для вас…"
+
+msgid "No public lobbies are open right now."
+msgstr "Сейчас нет открытых публичных лобби."
+
+msgid "Could not open a lobby on this device."
+msgstr "Не удалось открыть лобби на этом устройстве."
+
+msgid "Could not reach the online matchmaking service. Check your Internet connection."
+msgstr "Не удалось связаться с онлайн-сервисом подбора игроков. Проверьте подключение к Интернету."
+
+msgid "Lost the connection to the online matchmaking service."
+msgstr "Соединение с онлайн-сервисом подбора игроков потеряно."
+
+msgid "The online matchmaking service refused the connection."
+msgstr "Онлайн-сервис подбора игроков отклонил подключение."
+
+msgid "All public lobbies are busy. Host a private one."
+msgstr "Все публичные лобби заняты. Создайте приватное."
+
+msgid "Could not reserve a lobby code. Try again."
+msgstr "Не удалось зарезервировать код лобби. Попробуйте ещё раз."
+
+msgid "No lobby with that code. Check the code with your friend."
+msgstr "Лобби с таким кодом нет. Сверьте код с другом."
+
+msgid "Online play needs the WebRTC library, which is missing from this build."
+msgstr "Для онлайн-игры нужна библиотека WebRTC, которой нет в этой сборке."
+
+msgid "Found the lobby but could not connect. One of you may be on a network that blocks direct connections."
+msgstr "Лобби найдено, но подключиться не удалось. Возможно, кто-то из вас в сети, блокирующей прямые подключения."
+
+msgid "Lost the connection to the lobby host."
+msgstr "Соединение с хостом лобби потеряно."
