@@ -1191,3 +1191,15 @@ msgstr "局域网 · 主机 IP：%s"
 
 msgid "Online server: %s · lobby %s"
 msgstr "在线服务器：%s · 房间 %s"
+
+msgid "Possible hosts:"
+msgstr "可能的主机："
+
+msgid "Searching this network…"
+msgstr "正在搜索此网络…"
+
+msgid "Automatic search is unavailable on this device."
+msgstr "此设备无法自动搜索。"
+
+msgid " · in progress"
+msgstr " · 进行中"
