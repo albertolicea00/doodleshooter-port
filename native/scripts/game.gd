@@ -1130,6 +1130,7 @@ func show_controls(return_to: Callable = Callable(), return_label: String = "") 
 
 func _controls_column(parent: Container, title: String, lines: Array[String]) -> VBoxContainer:
 	var card = PanelContainer.new()
+	card.mouse_filter = Control.MOUSE_FILTER_PASS
 	card.add_theme_stylebox_override("panel", DoodlePen.box(Color(0.98, 0.972, 0.933, 0.95), DoodlePen.INK, 3.0, -0.35, Vector2(24, 16)))
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	parent.add_child(card)
@@ -1145,7 +1146,7 @@ func _controls_column(parent: Container, title: String, lines: Array[String]) ->
 	legend.bbcode_enabled = true
 	legend.fit_content = true
 	legend.scroll_active = false
-	legend.mouse_filter = Control.MOUSE_FILTER_PASS
+	legend.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	legend.add_theme_font_size_override("normal_font_size", 22)
 	legend.add_theme_constant_override("line_separation", 2)
 	legend.text = _controls_text(lines)
@@ -1189,6 +1190,7 @@ func _controller_picker(column: VBoxContainer, ps5_lines: Array[String]) -> void
 	column.add_child(picker)
 	column.move_child(picker, 0)
 	var rule = Control.new()
+	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rule.custom_minimum_size.y = 2
 	column.add_child(rule)
 	column.move_child(rule, 1)
@@ -2236,6 +2238,7 @@ func throw_grenade(from: Vector3, velocity: Vector3, mine: bool = true, smoke: b
 	node.add_child(shape)
 	node.collision_layer = 8
 	node.collision_mask = 1
+	node.continuous_cd = smoke
 	var bounce = PhysicsMaterial.new()
 	bounce.bounce = 0.5
 	node.physics_material_override = bounce
@@ -2463,6 +2466,20 @@ func run_smoke() -> void:
 	await smoke_tap_button("BACK TO CREDITS")
 	await smoke_tap_button("BACK TO MAIN MENU")
 	assert(menu_items.get_child(0).get_child(0).get_child(0).text + menu_items.get_child(0).get_child(0).get_child(1).text == "DOODLE SHOOTER port", "Menu navigation must return to the main menu")
+	show_controls()
+	for i in 4:
+		await get_tree().process_frame
+	menu_scroll.custom_minimum_size.y = 480
+	menu.offset_bottom = menu.offset_top + 480
+	await get_tree().process_frame
+	var controls_legend = menu_items.find_children("*", "RichTextLabel", true, false)[0] as RichTextLabel
+	var controls_swipe = controls_legend.get_global_rect().get_center()
+	var controls_drag = Vector2(0, -100)
+	smoke_touch(controls_swipe, true)
+	smoke_touch_drag(controls_swipe, controls_drag)
+	smoke_touch(controls_swipe + controls_drag, false)
+	await get_tree().process_frame
+	assert(menu_scroll.scroll_vertical > 0, "A swipe over the control legends must scroll toward Back")
 	TranslationServer.set_locale("ru")
 	show_credit_notices()
 	for i in 4:
@@ -2612,6 +2629,12 @@ func run_smoke() -> void:
 	await get_tree().physics_frame
 	var floor_hit = player.ray(10, Vector3.DOWN)
 	assert(not floor_hit.is_empty(), "Native map colliders must block rays")
+	var floor_point: Vector3 = floor_hit.position
+	throw_grenade(player.camera.global_position, Vector3.DOWN * 11.5, true, true)
+	for i in 18:
+		await get_tree().physics_frame
+	assert(grenades[0].node.global_position.y > floor_point.y, "A smoke grenade aimed straight down must stay above the District floor")
+	grenades.pop_back().node.free()
 	player.fire()
 	assert(player.magazines[0] == 34, "Rifle must consume ammunition")
 	player.reload()
