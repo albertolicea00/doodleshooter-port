@@ -1,7 +1,7 @@
 class_name PortBossDesigns
 extends RefCounted
 
-const ROTATION = ["boss", "eraser", "inkblot", "ruler", "compass", "stapler", "highlighter", "paper_plane", "binder"]
+const BOSS_IDS = ["boss", "eraser", "inkblot", "ruler", "compass", "stapler", "highlighter", "paper_plane", "binder"]
 const STATS = {
 	"ruler": {"name": "The Ruler", "hp": 3300, "score": 3800, "speed": 3.6, "range": 14, "dmg": 28, "cool": [2.2, 3.0]},
 	"compass": {"name": "The Compass", "hp": 3500, "score": 4100, "speed": 4.4, "range": 8, "dmg": 32, "cool": [2.0, 2.8]},
@@ -18,15 +18,6 @@ const HIT_SPHERES = {
 	"paper_plane": [["body", 0.4], ["head", 0.24], ["wing_left", 0.27], ["wing_right", 0.27]],
 	"binder": [["body", 0.51], ["head", 0.27]],
 }
-
-static func wave_roster(wave: int, difficulty: int) -> Array[String]:
-	var index := int((wave - 5) / 5) % ROTATION.size()
-	var roster: Array[String] = [ROTATION[index]]
-	if (difficulty == 2 and wave >= 25) or (difficulty == 3 and wave >= 20):
-		roster.append(ROTATION[posmod(index - 2, ROTATION.size())])
-	if difficulty == 3 and wave >= 40:
-		roster.append(ROTATION[posmod(index - 4, ROTATION.size())])
-	return roster
 
 static func model(id: String) -> Node3D:
 	var root := Node3D.new()

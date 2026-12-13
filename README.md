@@ -79,38 +79,38 @@ Regenerate screenshots with `make screenshots` (*desktop renders, converted with
 
 ## 👾 Survival enemies
 
-Survival has seven original enemies and eleven port additions. HP and points are base values. The wave listed for each port enemy is its first appearance.
+Survival has seven original enemies and eleven port additions. HP and points are base values. Every enemy type is eligible from the first wave. A wave mixes ranged and close-range enemies with a rotating selection of specialists. The first wave has at most one specialist, and later waves can include more.
 
 <table>
   <tr>
-    <td align="center" valign="top" width="33%"><img src="docs/screenshots/enemies/grunt.png" alt="Grunt" /><br /><b>Grunt</b><br /><sub>100 HP · 100 pts<br />Short rifle bursts</sub></td>
-    <td align="center" valign="top" width="33%"><img src="docs/screenshots/enemies/rusher.png" alt="Rusher" /><br /><b>Rusher</b><br /><sub>70 HP · 120 pts<br />Blade lunge</sub></td>
-    <td align="center" valign="top" width="33%"><img src="docs/screenshots/enemies/bomber.png" alt="Bomber" /><br /><b>Bomber</b><br /><sub>26 HP · 150 pts<br />Lights fuse up close</sub></td>
+    <td align="center" valign="top" width="33%"><img src="docs/screenshots/enemies/grunt.png" alt="Grunt" /><br /><b>Grunt</b> <i>(original)</i><br /><sub>100 HP · 100 pts<br />Short rifle bursts</sub></td>
+    <td align="center" valign="top" width="33%"><img src="docs/screenshots/enemies/rusher.png" alt="Rusher" /><br /><b>Rusher</b> <i>(original)</i><br /><sub>70 HP · 120 pts<br />Blade lunge</sub></td>
+    <td align="center" valign="top" width="33%"><img src="docs/screenshots/enemies/bomber.png" alt="Bomber" /><br /><b>Bomber</b> <i>(original)</i><br /><sub>26 HP · 150 pts<br />Lights fuse up close</sub></td>
   </tr>
   <tr>
-    <td align="center" valign="top" width="33%"><img src="docs/screenshots/enemies/sniper.png" alt="Sniper" /><br /><b>Sniper</b><br /><sub>60 HP · 180 pts<br />Laser-tracked shots</sub></td>
-    <td align="center" valign="top" width="33%"><img src="docs/screenshots/enemies/flyer.png" alt="Flyer" /><br /><b>Flyer</b><br /><sub>40 HP · 140 pts<br />Circles and dives</sub></td>
-    <td align="center" valign="top" width="33%"><img src="docs/screenshots/enemies/heavy.png" alt="Heavy" /><br /><b>Heavy</b><br /><sub>320 HP · 260 pts<br />Shotgun blasts</sub></td>
+    <td align="center" valign="top" width="33%"><img src="docs/screenshots/enemies/sniper.png" alt="Sniper" /><br /><b>Sniper</b> <i>(original)</i><br /><sub>60 HP · 180 pts<br />Laser-tracked shots</sub></td>
+    <td align="center" valign="top" width="33%"><img src="docs/screenshots/enemies/flyer.png" alt="Flyer" /><br /><b>Flyer</b> <i>(original)</i><br /><sub>40 HP · 140 pts<br />Circles and dives</sub></td>
+    <td align="center" valign="top" width="33%"><img src="docs/screenshots/enemies/heavy.png" alt="Heavy" /><br /><b>Heavy</b> <i>(original)</i><br /><sub>320 HP · 260 pts<br />Shotgun blasts</sub></td>
   </tr>
   <tr>
-    <td align="center" valign="top" width="33%"><img src="docs/screenshots/enemies/shield.png" alt="Shield Bearer" /><br /><b>Shield Bearer</b><br /><sub>150 HP · 200 pts<br />Blocks frontal shots, pistol</sub></td>
-    <td align="center" valign="top" width="33%"><img src="docs/screenshots/enemies/skater.png" alt="Skater" /><br /><b>Skater</b><br /><sub>Wave 2 · <i>port addition</i><br />54 HP · 135 pts<br />Fast blade lunge</sub></td>
-    <td align="center" valign="top" width="33%"><img src="docs/screenshots/enemies/sentry.png" alt="Sentry" /><br /><b>Sentry</b><br /><sub>Wave 3 · <i>port addition</i><br />86 HP · 155 pts<br />Holds its sight line and fires five-shot bursts</sub></td>
+    <td align="center" valign="top" width="33%"><img src="docs/screenshots/enemies/shield.png" alt="Shield Bearer" /><br /><b>Shield Bearer</b> <i>(original)</i><br /><sub>150 HP · 200 pts<br />Blocks frontal shots, pistol</sub></td>
+    <td align="center" valign="top" width="33%"><img src="docs/screenshots/enemies/skater.png" alt="Skater" /><br /><b>Skater</b> <i>(port)</i><br /><sub>54 HP · 135 pts<br />Fast blade lunge</sub></td>
+    <td align="center" valign="top" width="33%"><img src="docs/screenshots/enemies/sentry.png" alt="Sentry" /><br /><b>Sentry</b> <i>(port)</i><br /><sub>86 HP · 155 pts<br />Holds its sight line and fires five-shot bursts</sub></td>
   </tr>
   <tr>
-    <td align="center" valign="top" width="33%"><img src="docs/screenshots/enemies/slinger.png" alt="Slinger" /><br /><b>Slinger</b><br /><sub>Wave 4 · <i>port addition</i><br />76 HP · 175 pts<br />Lobs grenades and backs away up close</sub></td>
-    <td align="center" valign="top" width="33%"><img src="docs/screenshots/enemies/blotter.png" alt="Blotter" /><br /><b>Blotter</b><br /><sub>Wave 5 · <i>port addition</i><br />108 HP · 190 pts<br />Telegraphs a fan of ink shots</sub></td>
-    <td align="center" valign="top" width="33%"><img src="docs/screenshots/enemies/moth.png" alt="Ink Moth" /><br /><b>Ink Moth</b><br /><sub>Wave 6 · <i>port addition</i><br />48 HP · 205 pts<br />Circles overhead and fires ink</sub></td>
+    <td align="center" valign="top" width="33%"><img src="docs/screenshots/enemies/slinger.png" alt="Slinger" /><br /><b>Slinger</b> <i>(port)</i><br /><sub>76 HP · 175 pts<br />Lobs grenades and backs away up close</sub></td>
+    <td align="center" valign="top" width="33%"><img src="docs/screenshots/enemies/blotter.png" alt="Blotter" /><br /><b>Blotter</b> <i>(port)</i><br /><sub>108 HP · 190 pts<br />Telegraphs a fan of ink shots</sub></td>
+    <td align="center" valign="top" width="33%"><img src="docs/screenshots/enemies/moth.png" alt="Ink Moth" /><br /><b>Ink Moth</b> <i>(port)</i><br /><sub>48 HP · 205 pts<br />Circles overhead and fires ink</sub></td>
   </tr>
   <tr>
-    <td align="center" valign="top" width="33%"><img src="docs/screenshots/enemies/ram.png" alt="Ram" /><br /><b>Ram</b><br /><sub>Wave 7 · <i>port addition</i><br />145 HP · 225 pts<br />Resists frontal fire while idle and charges a marked lane</sub></td>
-    <td align="center" valign="top" width="33%"><img src="docs/screenshots/enemies/medic.png" alt="Page Medic" /><br /><b>Page Medic</b><br /><sub>Wave 8 · <i>port addition</i><br />78 HP · 240 pts<br />Heals nearby wounded enemies</sub></td>
-    <td align="center" valign="top" width="33%"><img src="docs/screenshots/enemies/splitter.png" alt="Splitter" /><br /><b>Splitter</b><br /><sub>Wave 9 · <i>port addition</i><br />138 HP · 250 pts<br />Releases two weakened Rushers when defeated</sub></td>
+    <td align="center" valign="top" width="33%"><img src="docs/screenshots/enemies/ram.png" alt="Ram" /><br /><b>Ram</b> <i>(port)</i><br /><sub>145 HP · 225 pts<br />Resists frontal fire while idle and charges a marked lane</sub></td>
+    <td align="center" valign="top" width="33%"><img src="docs/screenshots/enemies/medic.png" alt="Page Medic" /><br /><b>Page Medic</b> <i>(port)</i><br /><sub>78 HP · 240 pts<br />Heals nearby wounded enemies</sub></td>
+    <td align="center" valign="top" width="33%"><img src="docs/screenshots/enemies/splitter.png" alt="Splitter" /><br /><b>Splitter</b> <i>(port)</i><br /><sub>138 HP · 250 pts<br />Releases two weakened Rushers when defeated</sub></td>
   </tr>
   <tr>
-    <td align="center" valign="top" width="33%"><img src="docs/screenshots/enemies/scrap_spider.png" alt="Scrap Spider" /><br /><b>Scrap Spider</b><br /><sub>Wave 10 · <i>port addition</i><br />22 HP · 115 pts<br />Tiny paper spider with a short pounce</sub></td>
-    <td align="center" valign="top" width="33%"><img src="docs/screenshots/enemies/pocket_picker.png" alt="Pocket Picker" /><br /><b>Pocket Picker</b><br /><sub>Wave 11 · <i>port addition</i><br />66 HP · 240 pts<br />Steals reserve ammo and flees. Defeat it to recover the ammo.</sub></td>
-    <td align="center" valign="top" width="33%"><img src="docs/screenshots/enemies/chalk_puffer.png" alt="Chalk Puffer" /><br /><b>Chalk Puffer</b><br /><sub>Wave 12 · <i>port addition</i><br />68 HP · 260 pts<br />Throws smoke when approached and runs for cover.</sub></td>
+    <td align="center" valign="top" width="33%"><img src="docs/screenshots/enemies/scrap_spider.png" alt="Scrap Spider" /><br /><b>Scrap Spider</b> <i>(port)</i><br /><sub>22 HP · 115 pts<br />Tiny paper spider with a short pounce</sub></td>
+    <td align="center" valign="top" width="33%"><img src="docs/screenshots/enemies/pocket_picker.png" alt="Pocket Picker" /><br /><b>Pocket Picker</b> <i>(port)</i><br /><sub>66 HP · 240 pts<br />Steals reserve ammo and flees. Defeat it to recover the ammo.</sub></td>
+    <td align="center" valign="top" width="33%"><img src="docs/screenshots/enemies/chalk_puffer.png" alt="Chalk Puffer" /><br /><b>Chalk Puffer</b> <i>(port)</i><br /><sub>68 HP · 260 pts<br />Throws smoke when approached and runs for cover.</sub></td>
   </tr>
 </table>
 
@@ -118,27 +118,27 @@ Regenerate the portraits with `make capture-enemies` from a graphical desktop se
 
 ## 💀 Survival bosses
 
-The Doodler, The Eraser, and The Inkblot come from the original game. The other six are **port additions** (*not* part of the original) and debut after the original three in the main rotation. HP and points are base values.
+The Doodler, The Eraser, and The Inkblot come from the original game. The other six are **port additions** (*not* part of the original). HP and points are base values.
 
 <table>
   <tr>
-    <td align="center" valign="top" width="33%"><img src="docs/screenshots/bosses/the-doodler.png" alt="The Doodler" /><br /><b>The Doodler</b><br /><sub>Wave 5 · <i>original</i><br />2,600 HP · 2,500 pts<br />Throw and stomp</sub></td>
-    <td align="center" valign="top" width="33%"><img src="docs/screenshots/bosses/the-eraser.png" alt="The Eraser" /><br /><b>The Eraser</b><br /><sub>Wave 10 · <i>original</i><br />3,400 HP · 3,200 pts<br />Charge and rub</sub></td>
-    <td align="center" valign="top" width="33%"><img src="docs/screenshots/bosses/the-inkblot.png" alt="The Inkblot" /><br /><b>The Inkblot</b><br /><sub>Wave 15 · <i>original</i><br />3,000 HP · 3,600 pts<br />Hop, ink spray, summon</sub></td>
+    <td align="center" valign="top" width="33%"><img src="docs/screenshots/bosses/the-doodler.png" alt="The Doodler" /><br /><b>The Doodler</b> <i>(original)</i><br /><sub>2,600 HP · 2,500 pts<br />Throw and stomp</sub></td>
+    <td align="center" valign="top" width="33%"><img src="docs/screenshots/bosses/the-eraser.png" alt="The Eraser" /><br /><b>The Eraser</b> <i>(original)</i><br /><sub>3,400 HP · 3,200 pts<br />Charge and rub</sub></td>
+    <td align="center" valign="top" width="33%"><img src="docs/screenshots/bosses/the-inkblot.png" alt="The Inkblot" /><br /><b>The Inkblot</b> <i>(original)</i><br /><sub>3,000 HP · 3,600 pts<br />Hop, ink spray, summon</sub></td>
   </tr>
   <tr>
-    <td align="center" valign="top" width="33%"><img src="docs/screenshots/bosses/the-ruler.png" alt="The Ruler" /><br /><b>The Ruler</b><br /><sub>Wave 20 · <i>port addition</i><br />3,300 HP · 3,800 pts<br />Sweeps a marked lane</sub></td>
-    <td align="center" valign="top" width="33%"><img src="docs/screenshots/bosses/the-compass.png" alt="The Compass" /><br /><b>The Compass</b><br /><sub>Wave 25 · <i>port addition</i><br />3,500 HP · 4,100 pts<br />Expanding circle sweep</sub></td>
-    <td align="center" valign="top" width="33%"><img src="docs/screenshots/bosses/the-stapler.png" alt="The Stapler" /><br /><b>The Stapler</b><br /><sub>Wave 30 · <i>port addition</i><br />3,800 HP · 4,400 pts<br />Staples and obstacles</sub></td>
+    <td align="center" valign="top" width="33%"><img src="docs/screenshots/bosses/the-ruler.png" alt="The Ruler" /><br /><b>The Ruler</b> <i>(port)</i><br /><sub>3,300 HP · 3,800 pts<br />Sweeps a marked lane</sub></td>
+    <td align="center" valign="top" width="33%"><img src="docs/screenshots/bosses/the-compass.png" alt="The Compass" /><br /><b>The Compass</b> <i>(port)</i><br /><sub>3,500 HP · 4,100 pts<br />Expanding circle sweep</sub></td>
+    <td align="center" valign="top" width="33%"><img src="docs/screenshots/bosses/the-stapler.png" alt="The Stapler" /><br /><b>The Stapler</b> <i>(port)</i><br /><sub>3,800 HP · 4,400 pts<br />Staples and obstacles</sub></td>
   </tr>
   <tr>
-    <td align="center" valign="top" width="33%"><img src="docs/screenshots/bosses/the-highlighter.png" alt="The Highlighter" /><br /><b>The Highlighter</b><br /><sub>Wave 35 · <i>port addition</i><br />3,700 HP · 4,700 pts<br />Slowing ink strip</sub></td>
-    <td align="center" valign="top" width="33%"><img src="docs/screenshots/bosses/the-paper-plane.png" alt="The Paper Plane" /><br /><b>The Paper Plane</b><br /><sub>Wave 40 · <i>port addition</i><br />3,600 HP · 5,000 pts<br />Marked dive</sub></td>
-    <td align="center" valign="top" width="33%"><img src="docs/screenshots/bosses/the-binder.png" alt="The Binder" /><br /><b>The Binder</b><br /><sub>Wave 45 · <i>port addition</i><br />4,400 HP · 5,400 pts<br />Front block, page fan</sub></td>
+    <td align="center" valign="top" width="33%"><img src="docs/screenshots/bosses/the-highlighter.png" alt="The Highlighter" /><br /><b>The Highlighter</b> <i>(port)</i><br /><sub>3,700 HP · 4,700 pts<br />Slowing ink strip</sub></td>
+    <td align="center" valign="top" width="33%"><img src="docs/screenshots/bosses/the-paper-plane.png" alt="The Paper Plane" /><br /><b>The Paper Plane</b> <i>(port)</i><br /><sub>3,600 HP · 5,000 pts<br />Marked dive</sub></td>
+    <td align="center" valign="top" width="33%"><img src="docs/screenshots/bosses/the-binder.png" alt="The Binder" /><br /><b>The Binder</b> <i>(port)</i><br /><sub>4,400 HP · 5,400 pts<br />Front block, page fan</sub></td>
   </tr>
 </table>
 
-Boss waves and checkpoints occur every five waves. The nine-boss rotation restarts at wave 50. Easy and Normal spawn one boss. Hard adds a second from wave 25. Insane spawns two from wave 20 and three from wave 40. Bosses in each group spawn together, and each has its own health bar. Difficulty adjusts boss health, and each later rotation raises it.
+Boss waves and checkpoints occur every five waves. Each run draws the nine bosses in a random order and reshuffles after all nine have appeared. Resuming from a checkpoint starts a new draw. Early boss waves cap base health so any boss can be drawn first. Easy and Normal spawn one boss. Hard adds a second from wave 25. Insane spawns two from wave 20 and three from wave 40. Bosses in each group spawn together, and each has its own health bar. Difficulty adjusts boss health, and health scales further every 45 waves.
 
 Regenerate the portraits with `make capture-bosses` from a graphical desktop session.
 

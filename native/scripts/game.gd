@@ -29,6 +29,7 @@ var kills = 0
 var checkpoint = 0
 var best = 0
 var spawn_queue: Array[String] = []
+var wave_director := SurvivalWaveDirector.new()
 var spawn_timer = 2.0
 var intermission = 0.0
 var map_key = "district"
@@ -1644,6 +1645,7 @@ func start_game(first_wave: int) -> void:
 	score = 0
 	kills = 0
 	wave = 0
+	wave_director = SurvivalWaveDirector.new()
 	region = NavigationRegion3D.new()
 	var nav = NavigationMesh.new()
 	nav.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
@@ -1865,13 +1867,6 @@ func _input(event: InputEvent) -> void:
 func start_wave(number: int) -> void:
 	wave = number
 	spawn_queue.clear()
-	var roster = [["grunt", 1, 10], ["rusher", 2, 6], ["bomber", 3, 3], ["sniper", 3, 4], ["flyer", 4, 4], ["heavy", 5, 4], ["shield", 6, 4]]
-	var pool: Array[String] = []
-	for row in roster:
-		if wave >= row[1]:
-			for i in row[2]:
-				if randf() < minf(1.0, 0.3 + 0.25 * (wave - row[1])):
-					pool.append(row[0])
 	var allowed = 1 if wave < 4 or wave % 5 == 0 else (3 if wave < 6 else 4)
 	var selection = randi_range(0, allowed - 1)
 	modifier = ["", "Caffeine · faster enemies", "Heavy Ink · harder hits", "Swarm · more enemies, less health"][selection]
@@ -1881,20 +1876,11 @@ func start_wave(number: int) -> void:
 	swarm = selection == 3
 	var count = roundi(mini(5 + wave * 2, 32 + wave) * (1.35 if swarm else 1.0) * [0.5, 0.75, 1.0, 1.3][difficulty] * [1.0, 1.6, 2.4][wave_size])
 	if wave % 5 == 0:
-		spawn_queue.append_array(PortBossDesigns.wave_roster(wave, difficulty))
+		spawn_queue.append_array(wave_director.bosses(wave, difficulty))
 		count = maxi(1, roundi((7 + wave) * 0.5)) if difficulty == 0 else 7 + wave
 		checkpoint = maxi(checkpoint, wave)
 		save_progress()
-	for id in PortEnemyDesigns.STATS:
-		var first_wave: int = PortEnemyDesigns.STATS[id].wave
-		if wave == first_wave:
-			spawn_queue.append(id)
-			count -= 1
-		if wave >= first_wave:
-			for weight in mini(3, 1 + (wave - first_wave) / 2):
-				pool.append(id)
-	for i in count:
-		spawn_queue.append(pool.pick_random() if not pool.is_empty() else "grunt")
+	spawn_queue.append_array(wave_director.enemies(wave, difficulty, count))
 	spawn_timer = 2.0
 	intermission = 0.0
 	player.grenades = mini(5, player.grenades + 1)
@@ -3043,14 +3029,8 @@ func run_smoke() -> void:
 	var count = level.breakables.size()
 	level.hit_prop(prop.body, 999)
 	assert(level.breakables.size() == count - 1)
-	assert(spawn_queue[0] == "boss")
-	assert(spawn_queue[1] == "blotter", "New enemy types must appear on their debut wave")
-	for index in range(PortBossDesigns.ROTATION.size() + 1):
-		assert(PortBossDesigns.wave_roster(5 + 5 * index, 1) == [PortBossDesigns.ROTATION[index % PortBossDesigns.ROTATION.size()]])
-	assert(PortBossDesigns.wave_roster(20, 2) == ["ruler"])
-	assert(PortBossDesigns.wave_roster(25, 2) == ["compass", "inkblot"])
-	assert(PortBossDesigns.wave_roster(20, 3) == ["ruler", "eraser"])
-	assert(PortBossDesigns.wave_roster(40, 3) == ["paper_plane", "stapler", "ruler"])
+	assert(enemy_stats[spawn_queue[0]].get("boss", false), "Wave five must start with a boss")
+	_smoke_random_waves()
 	var wave_five_queue := spawn_queue.duplicate()
 	spawn_queue.assign(["paper_plane", "stapler", "ruler", "grunt"])
 	spawn_survival_group()
@@ -3297,6 +3277,37 @@ func run_smoke() -> void:
 	# Let the audio thread release stopped playback before engine shutdown.
 	await get_tree().create_timer(0.1).timeout
 	get_tree().quit()
+
+func _smoke_random_waves() -> void:
+	var first := SurvivalWaveDirector.new()
+	var second := SurvivalWaveDirector.new()
+	first.random.seed = 7
+	second.random.seed = 13
+	var opening := first.enemies(1, 1, 7)
+	assert(opening != second.enemies(1, 1, 7), "Different seeds should vary the opening lineup")
+	assert(opening.size() == 7 and opening.filter(func(id): return SurvivalWaveDirector.SPECIALISTS.has(id)).size() == 1)
+	var seen_enemies := {}
+	for id in opening:
+		seen_enemies[id] = true
+	for number in range(2, 10):
+		for id in first.enemies(number, 1, 5 + number * 2):
+			seen_enemies[id] = true
+	assert(seen_enemies.size() == SurvivalWaveDirector.RANGED.size() + SurvivalWaveDirector.CLOSE_RANGE.size() + SurvivalWaveDirector.SPECIALISTS.size(),
+		"Every ordinary enemy must be available early in the run")
+	var seen_bosses := {}
+	var next := ""
+	for number in range(5, 46, 5):
+		next = first.bosses(number, 1)[0]
+		assert(not seen_bosses.has(next), "A boss must complete its deck before repeating")
+		seen_bosses[next] = true
+	assert(seen_bosses.size() == PortBossDesigns.BOSS_IDS.size())
+	assert(next != first.bosses(50, 1)[0], "Refilling the boss deck should avoid an immediate repeat")
+	assert(second.bosses(20, 2).size() == 1 and second.bosses(25, 2).size() == 2)
+	assert(second.bosses(20, 3).size() == 2)
+	for number in range(40, 91, 5):
+		var group := second.bosses(number, 3)
+		assert(group.size() == 3 and group[0] != group[1] and group[0] != group[2] and group[1] != group[2],
+			"Boss groups must contain distinct opponents, including at a deck refill")
 
 func _smoke_port_boss_attacks() -> void:
 	var player_start = player.position
@@ -4009,7 +4020,7 @@ func show_offline_menu() -> void:
 	_populate_map_cards(map_row, true, func(key: String):
 		map_key = key)
 	var survival_start = menu_items.get_child_count()
-	_credit_section(tr("Survival · Waves"), tr("Survive growing waves of enemies and bosses. The sniper and bazooka deal more damage here, and the shotgun hits harder up close.") + " " + tr("Includes eleven enemies and six bosses added by the port."))
+	_credit_section(tr("Survival · Waves"), tr("Survive growing waves of enemies and bosses. The sniper and bazooka deal more damage here, and the shotgun hits harder up close.") + " " + tr("Enemy and boss lineups vary each run. Includes eleven enemies and six bosses added by the port."))
 	var survival_heading = menu_items.get_child(survival_start) as Label
 	survival_heading.name = "SurvivalHeading"
 	survival_heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

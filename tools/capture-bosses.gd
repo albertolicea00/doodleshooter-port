@@ -17,7 +17,7 @@ func capture() -> void:
 	var args := OS.get_cmdline_user_args()
 	var capture_weapons := "--weapons" in args
 	var capture_enemies := "--enemies" in args
-	var ids: Array = WEAPON_IDS if capture_weapons else (ENEMY_IDS + PortEnemyDesigns.STATS.keys() if capture_enemies else PortBossDesigns.ROTATION)
+	var ids: Array = WEAPON_IDS if capture_weapons else (ENEMY_IDS + PortEnemyDesigns.STATS.keys() if capture_enemies else PortBossDesigns.BOSS_IDS)
 	var folder := "weapons" if capture_weapons else ("enemies" if capture_enemies else "bosses")
 	var output_dir := ProjectSettings.globalize_path(SCREENSHOT_DIR.path_join(folder)).simplify_path()
 	var directory_error := DirAccess.make_dir_recursive_absolute(output_dir)

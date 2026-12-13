@@ -38,7 +38,9 @@ func _ready() -> void:
 	stats = game.enemy_stats[kind]
 	hp = float(stats.hp) * game.health_modifier
 	if stats.get("boss", false):
-		hp *= 1.0 + 0.35 * maxf(0, floorf(float(game.wave - 5) / (5.0 * PortBossDesigns.ROTATION.size())))
+		var base_hp := minf(float(stats.hp), 3000.0 + maxf(0.0, game.wave - 5.0) * 150.0)
+		hp = base_hp * game.health_modifier
+		hp *= 1.0 + 0.35 * maxf(0, floorf(float(game.wave - 5) / (5.0 * PortBossDesigns.BOSS_IDS.size())))
 	elif game.swarm:
 		hp *= 0.65
 	max_hp = hp

@@ -2,19 +2,19 @@ class_name PortEnemyDesigns
 extends RefCounted
 
 const STATS = {
-	"skater": {"name": "Skater", "wave": 2, "hp": 54, "score": 135, "speed": 8.6, "dmg": 13, "scale": 0.92, "ink": 9},
-	"sentry": {"name": "Sentry", "wave": 3, "hp": 86, "score": 155, "speed": 3.0, "dmg": 4, "scale": 1.0, "ink": 8,
+	"skater": {"name": "Skater", "hp": 54, "score": 135, "speed": 8.6, "dmg": 13, "scale": 0.92, "ink": 9},
+	"sentry": {"name": "Sentry", "hp": 86, "score": 155, "speed": 3.0, "dmg": 4, "scale": 1.0, "ink": 8,
 		"range": 36, "stop": 22, "keep": 10, "pspeed": 39, "burst": 5, "burstInt": 0.11, "spread": 0.044, "cool": [2.4, 3.3], "stationary": true},
-	"slinger": {"name": "Slinger", "wave": 4, "hp": 76, "score": 175, "speed": 4.7, "scale": 1.0, "ink": 3},
-	"blotter": {"name": "Blotter", "wave": 5, "hp": 108, "score": 190, "speed": 4.8, "dmg": 8, "scale": 1.08, "ink": 5},
-	"moth": {"name": "Ink Moth", "wave": 6, "hp": 48, "score": 205, "speed": 7.2, "dmg": 9, "scale": 0.92, "ink": 8, "flying": true},
-	"ram": {"name": "Ram", "wave": 7, "hp": 145, "score": 225, "speed": 4.2, "dmg": 22, "scale": 1.1, "ink": 1},
-	"medic": {"name": "Page Medic", "wave": 8, "hp": 78, "score": 240, "speed": 5.4, "scale": 1.0, "ink": 4},
-	"splitter": {"name": "Splitter", "wave": 9, "hp": 138, "score": 250, "speed": 5.0, "dmg": 7, "scale": 1.15, "ink": 6,
+	"slinger": {"name": "Slinger", "hp": 76, "score": 175, "speed": 4.7, "scale": 1.0, "ink": 3},
+	"blotter": {"name": "Blotter", "hp": 108, "score": 190, "speed": 4.8, "dmg": 8, "scale": 1.08, "ink": 5},
+	"moth": {"name": "Ink Moth", "hp": 48, "score": 205, "speed": 7.2, "dmg": 9, "scale": 0.92, "ink": 8, "flying": true},
+	"ram": {"name": "Ram", "hp": 145, "score": 225, "speed": 4.2, "dmg": 22, "scale": 1.1, "ink": 1},
+	"medic": {"name": "Page Medic", "hp": 78, "score": 240, "speed": 5.4, "scale": 1.0, "ink": 4},
+	"splitter": {"name": "Splitter", "hp": 138, "score": 250, "speed": 5.0, "dmg": 7, "scale": 1.15, "ink": 6,
 		"range": 25, "stop": 12, "keep": 6, "pspeed": 31, "burst": 2, "burstInt": 0.22, "spread": 0.058, "cool": [2.0, 3.0]},
-	"scrap_spider": {"name": "Scrap Spider", "wave": 10, "hp": 22, "score": 115, "speed": 9.0, "dmg": 9, "scale": 0.40, "ink": 2},
-	"pocket_picker": {"name": "Pocket Picker", "wave": 11, "hp": 66, "score": 240, "speed": 7.8, "dmg": 7, "scale": 0.93, "ink": 3},
-	"chalk_puffer": {"name": "Chalk Puffer", "wave": 12, "hp": 68, "score": 260, "speed": 6.6, "dmg": 4, "scale": 0.98, "ink": 9,
+	"scrap_spider": {"name": "Scrap Spider", "hp": 22, "score": 115, "speed": 9.0, "dmg": 9, "scale": 0.40, "ink": 2},
+	"pocket_picker": {"name": "Pocket Picker", "hp": 66, "score": 240, "speed": 7.8, "dmg": 7, "scale": 0.93, "ink": 3},
+	"chalk_puffer": {"name": "Chalk Puffer", "hp": 68, "score": 260, "speed": 6.6, "dmg": 4, "scale": 0.98, "ink": 9,
 		"range": 22, "stop": 12, "keep": 6, "pspeed": 29, "burst": 2, "burstInt": 0.18, "spread": 0.072, "cool": [2.0, 3.0]},
 }
 const HIT_SPHERES = [["head", 0.25], ["torso", 0.31], ["legs", 0.27]]
