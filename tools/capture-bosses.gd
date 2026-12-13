@@ -1,33 +1,36 @@
 extends SceneTree
 
-const OUTPUT_DIR = "res://../docs/screenshots/bosses"
+const SCREENSHOT_DIR = "res://../docs/screenshots"
 const CARD_SIZE = Vector2i(368, 228)
-const FILE_NAMES = ["the-doodler.png", "the-eraser.png", "the-inkblot.png",
+const BOSS_FILE_NAMES = ["the-doodler.png", "the-eraser.png", "the-inkblot.png",
 	"the-ruler.png", "the-compass.png", "the-stapler.png",
 	"the-highlighter.png", "the-paper-plane.png", "the-binder.png"]
 const PAPER = Color("#fffcf3")
-const BOSS_IDS = PortBossDesigns.ROTATION
+const ENEMY_IDS = ["grunt", "rusher", "bomber", "sniper", "flyer", "heavy", "shield"]
 const COLUMNS = 3
 
 func _initialize() -> void:
 	capture.call_deferred()
 
 func capture() -> void:
-	var output_dir := ProjectSettings.globalize_path(OUTPUT_DIR).simplify_path()
+	var capture_enemies := "--enemies" in OS.get_cmdline_user_args()
+	var ids: Array = ENEMY_IDS if capture_enemies else PortBossDesigns.ROTATION
+	var folder := "enemies" if capture_enemies else "bosses"
+	var output_dir := ProjectSettings.globalize_path(SCREENSHOT_DIR.path_join(folder)).simplify_path()
 	var directory_error := DirAccess.make_dir_recursive_absolute(output_dir)
 	if directory_error != OK:
-		push_error("Could not create boss capture directory: %s" % error_string(directory_error))
+		push_error("Could not create portrait directory: %s" % error_string(directory_error))
 		quit(directory_error)
 		return
-	root.size = Vector2i(CARD_SIZE.x * COLUMNS, CARD_SIZE.y * ceili(float(BOSS_IDS.size()) / COLUMNS))
+	root.size = Vector2i(CARD_SIZE.x * COLUMNS, CARD_SIZE.y * ceili(float(ids.size()) / COLUMNS))
 	root.content_scale_size = root.size
 	root.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 	var page := ColorRect.new()
 	page.color = PAPER
 	page.size = Vector2(root.content_scale_size)
 	root.add_child(page)
-	for index in BOSS_IDS.size():
-		var id: String = BOSS_IDS[index]
+	for index in ids.size():
+		var id: String = ids[index]
 		var card := Control.new()
 		card.position = Vector2(card_origin(index))
 		card.size = Vector2(CARD_SIZE)
@@ -38,12 +41,13 @@ func capture() -> void:
 	await RenderingServer.frame_post_draw
 	var capture_image := root.get_texture().get_image()
 	var result := OK
-	for index in BOSS_IDS.size():
-		var path := output_dir.path_join(FILE_NAMES[index])
+	for index in ids.size():
+		var file_name: String = str(ids[index]) + ".png" if capture_enemies else BOSS_FILE_NAMES[index]
+		var path := output_dir.path_join(file_name)
 		var card_image := capture_image.get_region(Rect2i(card_origin(index), CARD_SIZE))
 		var save_error := card_image.save_png(path)
 		if save_error == OK:
-			print("Boss capture saved to ", path)
+			print("Portrait saved to ", path)
 		else:
 			push_error("Could not save boss capture to %s: %s" % [path, error_string(save_error)])
 			result = save_error

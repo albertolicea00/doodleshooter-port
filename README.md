@@ -13,6 +13,7 @@ All port UI and project documentation are in English. Original-game attribution 
 ## 📑 Contents
 
 - [🗺️ Maps](#-maps)
+- [Survival enemies](#survival-enemies)
 - [Survival bosses](#survival-bosses)
 - [🕹️ Controls](#-controls)
 - [🎮 Offline play](#-offline-play)
@@ -40,6 +41,25 @@ All port UI and project documentation are in English. Original-game attribution 
 
 Regenerate screenshots with `make screenshots` (*desktop renders, converted with macOS `sips`*).
 
+## Survival enemies
+
+| | | |
+| --- | --- | --- |
+| ![Grunt](docs/screenshots/enemies/grunt.png) | ![Rusher](docs/screenshots/enemies/rusher.png) | ![Bomber](docs/screenshots/enemies/bomber.png) |
+| **Grunt** | **Rusher** | **Bomber** |
+| 100 base HP · 100 base points | 70 base HP · 120 base points | 26 base HP · 150 base points |
+| Fires short rifle bursts | Closes in for a blade lunge | Lights its fuse at close range |
+| ![Sniper](docs/screenshots/enemies/sniper.png) | ![Flyer](docs/screenshots/enemies/flyer.png) | ![Heavy](docs/screenshots/enemies/heavy.png) |
+| **Sniper** | **Flyer** | **Heavy** |
+| 60 base HP · 180 base points | 40 base HP · 140 base points | 320 base HP · 260 base points |
+| Tracks targets with a laser before firing | Circles overhead and dives | Fires shotgun blasts |
+| ![Shield Bearer](docs/screenshots/enemies/shield.png) |  |  |
+| **Shield Bearer** |  |  |
+| 150 base HP · 200 base points |  |  |
+| Blocks frontal body shots and fires a pistol |  |  |
+
+Regenerate the portraits with `make capture-enemies` from a graphical desktop session.
+
 ## Survival bosses
 
 | | | |
@@ -49,9 +69,11 @@ Regenerate screenshots with `make screenshots` (*desktop renders, converted with
 | 2,600 base HP · 2,500 base points | 3,400 base HP · 3,200 base points | 3,000 base HP · 3,600 base points |
 | Projectile throw and stomp | Charge and rub | Hop, ink spray, and summon |
 
+<!--
 ### Port bosses
 
 These six bosses debut after the original three in the main rotation.
+-->
 
 | | | |
 | --- | --- | --- |

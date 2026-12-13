@@ -24,7 +24,7 @@ REPLAY_SECONDS ?= 30
 
 .PHONY: ipa dmg help import run touch check build android android-release ios windows linux macos \
 	version bump-patch bump-minor bump-major \
-	install-android server-deps server test-server capture-menus capture-bosses record-replay maps map-previews screenshots \
+	install-android server-deps server test-server capture-menus capture-bosses capture-enemies record-replay maps map-previews screenshots \
 	assets-reference audio-deps assets-audio controller-motion clean
 
 help:
@@ -52,6 +52,7 @@ help:
 	  'make test-server      Run the Python lobby tests' \
 	  'make capture-menus    Save screenshots of the desktop menus' \
 	  'make capture-bosses   Render the README Survival boss showcase' \
+	  'make capture-enemies  Render the README Survival enemy portraits' \
 	  'make record-replay    Choose a map and record a menu background take' \
 	  'make maps             Regenerate the port maps' \
 	  'make map-previews     Render the animated map previews' \
@@ -167,6 +168,9 @@ capture-menus: import
 
 capture-bosses: import
 	"$(GODOT_BIN)" --path "$(PROJECT)" --rendering-method gl_compatibility --script "$(CURDIR)/tools/capture-bosses.gd"
+
+capture-enemies: import
+	"$(GODOT_BIN)" --path "$(PROJECT)" --rendering-method gl_compatibility --script "$(CURDIR)/tools/capture-bosses.gd" -- --enemies
 
 assets-reference:
 	"$(NODE)" --experimental-vm-modules tools/extract-reference.mjs
