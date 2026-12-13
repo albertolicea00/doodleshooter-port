@@ -131,6 +131,8 @@ static func model(collection: String, key: String) -> Node3D:
 	if not models.has(id):
 		if collection == "enemies" and PortBossDesigns.STATS.has(key):
 			models[id] = PortBossDesigns.model(key)
+		elif collection == "enemies" and PortEnemyDesigns.STATS.has(key):
+			models[id] = PortEnemyDesigns.model(key)
 		else:
 			var data: Dictionary = read_json(collection)[key]
 			models[id] = build(data.model if data.has("model") else data)

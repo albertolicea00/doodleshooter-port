@@ -13,7 +13,7 @@ All port UI and project documentation are in English. Original-game attribution 
 ## 📑 Contents
 
 - [🗺️ Maps](#-maps) — original and port maps with stats
-- [👾 Survival enemies](#-survival-enemies) — the seven enemy types
+- [👾 Survival enemies](#-survival-enemies) — 18 enemy types and their attacks
 - [💀 Survival bosses](#-survival-bosses) — original and port bosses by wave
 - [🔫 Weapons](#-weapons) — loadout, damage, and ammo
 - [🕹️ Controls](#-controls) — keyboard, controller, and touch
@@ -79,19 +79,38 @@ Regenerate screenshots with `make screenshots` (*desktop renders, converted with
 
 ## 👾 Survival enemies
 
-All seven enemy types come from the original game. HP and points are base values.
+Survival has seven original enemies and eleven port additions. HP and points are base values. The wave listed for each port enemy is its first appearance.
 
 <table>
   <tr>
-    <td align="center" valign="top" width="25%"><img src="docs/screenshots/enemies/grunt.png" alt="Grunt" /><br /><b>Grunt</b><br /><sub>100 HP · 100 pts<br />Short rifle bursts</sub></td>
-    <td align="center" valign="top" width="25%"><img src="docs/screenshots/enemies/rusher.png" alt="Rusher" /><br /><b>Rusher</b><br /><sub>70 HP · 120 pts<br />Blade lunge</sub></td>
-    <td align="center" valign="top" width="25%"><img src="docs/screenshots/enemies/bomber.png" alt="Bomber" /><br /><b>Bomber</b><br /><sub>26 HP · 150 pts<br />Lights fuse up close</sub></td>
-    <td align="center" valign="top" width="25%"><img src="docs/screenshots/enemies/sniper.png" alt="Sniper" /><br /><b>Sniper</b><br /><sub>60 HP · 180 pts<br />Laser-tracked shots</sub></td>
+    <td align="center" valign="top" width="33%"><img src="docs/screenshots/enemies/grunt.png" alt="Grunt" /><br /><b>Grunt</b><br /><sub>100 HP · 100 pts<br />Short rifle bursts</sub></td>
+    <td align="center" valign="top" width="33%"><img src="docs/screenshots/enemies/rusher.png" alt="Rusher" /><br /><b>Rusher</b><br /><sub>70 HP · 120 pts<br />Blade lunge</sub></td>
+    <td align="center" valign="top" width="33%"><img src="docs/screenshots/enemies/bomber.png" alt="Bomber" /><br /><b>Bomber</b><br /><sub>26 HP · 150 pts<br />Lights fuse up close</sub></td>
   </tr>
   <tr>
-    <td align="center" valign="top" width="25%"><img src="docs/screenshots/enemies/flyer.png" alt="Flyer" /><br /><b>Flyer</b><br /><sub>40 HP · 140 pts<br />Circles and dives</sub></td>
-    <td align="center" valign="top" width="25%"><img src="docs/screenshots/enemies/heavy.png" alt="Heavy" /><br /><b>Heavy</b><br /><sub>320 HP · 260 pts<br />Shotgun blasts</sub></td>
-    <td align="center" valign="top" width="25%"><img src="docs/screenshots/enemies/shield.png" alt="Shield Bearer" /><br /><b>Shield Bearer</b><br /><sub>150 HP · 200 pts<br />Blocks frontal shots, pistol</sub></td>
+    <td align="center" valign="top" width="33%"><img src="docs/screenshots/enemies/sniper.png" alt="Sniper" /><br /><b>Sniper</b><br /><sub>60 HP · 180 pts<br />Laser-tracked shots</sub></td>
+    <td align="center" valign="top" width="33%"><img src="docs/screenshots/enemies/flyer.png" alt="Flyer" /><br /><b>Flyer</b><br /><sub>40 HP · 140 pts<br />Circles and dives</sub></td>
+    <td align="center" valign="top" width="33%"><img src="docs/screenshots/enemies/heavy.png" alt="Heavy" /><br /><b>Heavy</b><br /><sub>320 HP · 260 pts<br />Shotgun blasts</sub></td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="33%"><img src="docs/screenshots/enemies/shield.png" alt="Shield Bearer" /><br /><b>Shield Bearer</b><br /><sub>150 HP · 200 pts<br />Blocks frontal shots, pistol</sub></td>
+    <td align="center" valign="top" width="33%"><img src="docs/screenshots/enemies/skater.png" alt="Skater" /><br /><b>Skater</b><br /><sub>Wave 2 · <i>port addition</i><br />54 HP · 135 pts<br />Fast blade lunge</sub></td>
+    <td align="center" valign="top" width="33%"><img src="docs/screenshots/enemies/sentry.png" alt="Sentry" /><br /><b>Sentry</b><br /><sub>Wave 3 · <i>port addition</i><br />86 HP · 155 pts<br />Holds its sight line and fires five-shot bursts</sub></td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="33%"><img src="docs/screenshots/enemies/slinger.png" alt="Slinger" /><br /><b>Slinger</b><br /><sub>Wave 4 · <i>port addition</i><br />76 HP · 175 pts<br />Lobs grenades and backs away up close</sub></td>
+    <td align="center" valign="top" width="33%"><img src="docs/screenshots/enemies/blotter.png" alt="Blotter" /><br /><b>Blotter</b><br /><sub>Wave 5 · <i>port addition</i><br />108 HP · 190 pts<br />Telegraphs a fan of ink shots</sub></td>
+    <td align="center" valign="top" width="33%"><img src="docs/screenshots/enemies/moth.png" alt="Ink Moth" /><br /><b>Ink Moth</b><br /><sub>Wave 6 · <i>port addition</i><br />48 HP · 205 pts<br />Circles overhead and fires ink</sub></td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="33%"><img src="docs/screenshots/enemies/ram.png" alt="Ram" /><br /><b>Ram</b><br /><sub>Wave 7 · <i>port addition</i><br />145 HP · 225 pts<br />Resists frontal fire while idle and charges a marked lane</sub></td>
+    <td align="center" valign="top" width="33%"><img src="docs/screenshots/enemies/medic.png" alt="Page Medic" /><br /><b>Page Medic</b><br /><sub>Wave 8 · <i>port addition</i><br />78 HP · 240 pts<br />Heals nearby wounded enemies</sub></td>
+    <td align="center" valign="top" width="33%"><img src="docs/screenshots/enemies/splitter.png" alt="Splitter" /><br /><b>Splitter</b><br /><sub>Wave 9 · <i>port addition</i><br />138 HP · 250 pts<br />Releases two weakened Rushers when defeated</sub></td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="33%"><img src="docs/screenshots/enemies/scrap_spider.png" alt="Scrap Spider" /><br /><b>Scrap Spider</b><br /><sub>Wave 10 · <i>port addition</i><br />22 HP · 115 pts<br />Tiny paper spider with a short pounce</sub></td>
+    <td align="center" valign="top" width="33%"><img src="docs/screenshots/enemies/pocket_picker.png" alt="Pocket Picker" /><br /><b>Pocket Picker</b><br /><sub>Wave 11 · <i>port addition</i><br />66 HP · 240 pts<br />Steals reserve ammo and flees. Defeat it to recover the ammo.</sub></td>
+    <td align="center" valign="top" width="33%"><img src="docs/screenshots/enemies/chalk_puffer.png" alt="Chalk Puffer" /><br /><b>Chalk Puffer</b><br /><sub>Wave 12 · <i>port addition</i><br />68 HP · 260 pts<br />Throws smoke when approached and runs for cover.</sub></td>
   </tr>
 </table>
 

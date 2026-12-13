@@ -17,7 +17,7 @@ func capture() -> void:
 	var args := OS.get_cmdline_user_args()
 	var capture_weapons := "--weapons" in args
 	var capture_enemies := "--enemies" in args
-	var ids: Array = WEAPON_IDS if capture_weapons else (ENEMY_IDS if capture_enemies else PortBossDesigns.ROTATION)
+	var ids: Array = WEAPON_IDS if capture_weapons else (ENEMY_IDS + PortEnemyDesigns.STATS.keys() if capture_enemies else PortBossDesigns.ROTATION)
 	var folder := "weapons" if capture_weapons else ("enemies" if capture_enemies else "bosses")
 	var output_dir := ProjectSettings.globalize_path(SCREENSHOT_DIR.path_join(folder)).simplify_path()
 	var directory_error := DirAccess.make_dir_recursive_absolute(output_dir)
@@ -25,13 +25,16 @@ func capture() -> void:
 		push_error("Could not create portrait directory: %s" % error_string(directory_error))
 		quit(directory_error)
 		return
-	root.size = Vector2i(CARD_SIZE.x * COLUMNS, CARD_SIZE.y * ceili(float(ids.size()) / COLUMNS))
-	root.content_scale_size = root.size
-	root.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+	var sheet_size := Vector2i(CARD_SIZE.x * COLUMNS, CARD_SIZE.y * ceili(float(ids.size()) / COLUMNS))
+	root.size = sheet_size.min(Vector2i(1200, 720))
+	var sheet := SubViewport.new()
+	sheet.size = sheet_size
+	sheet.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	root.add_child(sheet)
 	var page := ColorRect.new()
 	page.color = PAPER
-	page.size = Vector2(root.content_scale_size)
-	root.add_child(page)
+	page.size = Vector2(sheet_size)
+	sheet.add_child(page)
 	for index in ids.size():
 		var id: String = ids[index]
 		var card := Control.new()
@@ -42,7 +45,7 @@ func capture() -> void:
 	for frame in 3:
 		await process_frame
 	await RenderingServer.frame_post_draw
-	var capture_image := root.get_texture().get_image()
+	var capture_image := sheet.get_texture().get_image()
 	var result := OK
 	for index in ids.size():
 		var file_name: String = str(ids[index]) + ".png" if capture_enemies or capture_weapons else BOSS_FILE_NAMES[index]
@@ -74,6 +77,8 @@ func add_portrait(card: Control, id: String, collection: String) -> void:
 	card.add_child(portrait)
 	var model := ReferenceAssets.model(collection, id)
 	view.add_child(model)
+	if collection == "enemies" and id == "scrap_spider":
+		model.scale *= float(PortEnemyDesigns.STATS[id].scale)
 	var bounds := AABB()
 	for child in model.find_children("*", "MeshInstance3D", true, false):
 		var mesh := child as MeshInstance3D
@@ -83,7 +88,7 @@ func add_portrait(card: Control, id: String, collection: String) -> void:
 	var center := bounds.get_center()
 	var camera := Camera3D.new()
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-	camera.size = maxf(bounds.size.y * 1.18, bounds.size.x * 0.8)
+	camera.size = 1.85 if id == "scrap_spider" else maxf(bounds.size.y * 1.18, bounds.size.x * 0.8)
 	view.add_child(camera)
 	var angle := Vector3(1.0, 4.3, 4.0) if id == "paper_plane" else Vector3(0.4, 0.12, 5.0)
 	if collection == "weapons":
@@ -91,6 +96,10 @@ func add_portrait(card: Control, id: String, collection: String) -> void:
 		var aspect := float(view.size.x) / view.size.y
 		camera.size = maxf(bounds.size.y * 1.4, maxf(bounds.size.z, bounds.size.x) * 1.15 / aspect)
 		angle = Vector3(5.0, 0.6, 0.0)
+	if id == "scrap_spider":
+		angle = Vector3(1.1, 2.6, 4.2)
+	if id == "pocket_picker":
+		angle = Vector3(4.5, 0.6, 1.9)
 	camera.position = center + angle
 	camera.look_at(center)
 	ReferenceAssets.add_camera_outline(camera)

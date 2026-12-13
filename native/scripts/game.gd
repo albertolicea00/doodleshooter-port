@@ -196,6 +196,7 @@ func _ready() -> void:
 		var stats: Dictionary = PortBossDesigns.STATS[id].duplicate()
 		stats.merge({"boss": true, "port": true, "scale": 2.6})
 		enemy_stats[id] = stats
+	enemy_stats.merge(PortEnemyDesigns.STATS)
 	sound = DoodleSound.new()
 	add_child(sound)
 	for setting in ["music_enabled", "music_volume", "effects_volume", "enabled"]:
@@ -1884,6 +1885,14 @@ func start_wave(number: int) -> void:
 		count = maxi(1, roundi((7 + wave) * 0.5)) if difficulty == 0 else 7 + wave
 		checkpoint = maxi(checkpoint, wave)
 		save_progress()
+	for id in PortEnemyDesigns.STATS:
+		var first_wave: int = PortEnemyDesigns.STATS[id].wave
+		if wave == first_wave:
+			spawn_queue.append(id)
+			count -= 1
+		if wave >= first_wave:
+			for weight in mini(3, 1 + (wave - first_wave) / 2):
+				pool.append(id)
 	for i in count:
 		spawn_queue.append(pool.pick_random() if not pool.is_empty() else "grunt")
 	spawn_timer = 2.0
@@ -2072,7 +2081,16 @@ func spawn_enemy(kind: String, occupied: Array[Vector3] = []) -> DoodleEnemy:
 			if not separated.is_empty():
 				candidates = separated
 		point = candidates.pick_random()
-	var enemy: DoodleEnemy = DoodlePortBoss.new() if PortBossDesigns.STATS.has(kind) else DoodleEnemy.new()
+	return spawn_enemy_at(kind, point)
+
+func spawn_enemy_at(kind: String, point: Vector3) -> DoodleEnemy:
+	var enemy: DoodleEnemy
+	if PortBossDesigns.STATS.has(kind):
+		enemy = DoodlePortBoss.new()
+	elif PortEnemyDesigns.STATS.has(kind):
+		enemy = DoodlePortEnemy.new()
+	else:
+		enemy = DoodleEnemy.new()
 	enemy.kind = kind
 	enemy.game = self
 	add_child(enemy)
@@ -2240,7 +2258,7 @@ func update_feel(delta: float) -> void:
 	feel_overlay.material.set_shader_parameter("scoped", player.weapon_index == 2 and player.aiming)
 	feel_overlay.material.set_shader_parameter("haze", feel_haze)
 
-func throw_grenade(from: Vector3, velocity: Vector3, mine: bool = true, smoke: bool = false) -> void:
+func throw_grenade(from: Vector3, velocity: Vector3, mine: bool = true, smoke: bool = false, damage: float = 120.0, radius: float = 6.4) -> void:
 	var node = RigidBody3D.new()
 	var visual = MeshInstance3D.new()
 	if smoke:
@@ -2282,7 +2300,7 @@ func throw_grenade(from: Vector3, velocity: Vector3, mine: bool = true, smoke: b
 	add_child(node)
 	node.position = from
 	node.linear_velocity = velocity
-	grenades.append({"node": node, "life": 1.3 if smoke else 2.1, "mine": mine, "smoke": smoke})
+	grenades.append({"node": node, "life": 1.3 if smoke else 2.1, "mine": mine, "smoke": smoke, "damage": damage, "radius": radius})
 	if network.in_match and mine and not smoke:
 		network.send_packet({"type": "grenade", "position": [from.x, from.y, from.z], "velocity": [velocity.x, velocity.y, velocity.z]})
 
@@ -2378,7 +2396,7 @@ func _physics_process(delta: float) -> void:
 			if grenade.smoke:
 				release_smoke(grenade.node.position)
 			else:
-				explode(grenade.node.position, 6.4, 120, grenade.mine)
+				explode(grenade.node.position, grenade.radius, grenade.damage, grenade.mine)
 			grenade.node.queue_free()
 	grenades = grenades.filter(func(g): return g.life > 0)
 	for cloud in smokes:
@@ -3026,6 +3044,7 @@ func run_smoke() -> void:
 	level.hit_prop(prop.body, 999)
 	assert(level.breakables.size() == count - 1)
 	assert(spawn_queue[0] == "boss")
+	assert(spawn_queue[1] == "blotter", "New enemy types must appear on their debut wave")
 	for index in range(PortBossDesigns.ROTATION.size() + 1):
 		assert(PortBossDesigns.wave_roster(5 + 5 * index, 1) == [PortBossDesigns.ROTATION[index % PortBossDesigns.ROTATION.size()]])
 	assert(PortBossDesigns.wave_roster(20, 2) == ["ruler"])
@@ -3990,7 +4009,7 @@ func show_offline_menu() -> void:
 	_populate_map_cards(map_row, true, func(key: String):
 		map_key = key)
 	var survival_start = menu_items.get_child_count()
-	_credit_section(tr("Survival · Waves"), tr("Survive growing waves of enemies and bosses. The sniper and bazooka deal more damage here, and the shotgun hits harder up close."))
+	_credit_section(tr("Survival · Waves"), tr("Survive growing waves of enemies and bosses. The sniper and bazooka deal more damage here, and the shotgun hits harder up close.") + " " + tr("Includes eleven enemies and six bosses added by the port."))
 	var survival_heading = menu_items.get_child(survival_start) as Label
 	survival_heading.name = "SurvivalHeading"
 	survival_heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

@@ -54,7 +54,15 @@ func _ready() -> void:
 	add_child(shape)
 	model = ReferenceAssets.model("enemies", kind)
 	add_child(model)
-	var hit_spheres: Array = PortBossDesigns.HIT_SPHERES[kind] if PortBossDesigns.HIT_SPHERES.has(kind) else ReferenceAssets.read_json("enemies")[kind].get("hit_spheres", [])
+	var hit_spheres: Array
+	if PortBossDesigns.HIT_SPHERES.has(kind):
+		hit_spheres = PortBossDesigns.HIT_SPHERES[kind]
+	elif kind == "scrap_spider":
+		hit_spheres = PortEnemyDesigns.SPIDER_HITS
+	elif PortEnemyDesigns.STATS.has(kind):
+		hit_spheres = PortEnemyDesigns.MOTH_HITS if kind == "moth" else PortEnemyDesigns.HIT_SPHERES
+	else:
+		hit_spheres = ReferenceAssets.read_json("enemies")[kind].get("hit_spheres", [])
 	for hit in hit_spheres:
 		var marker = model.find_child("hit_" + str(hit[0]), true, false)
 		if marker == null:
@@ -170,7 +178,7 @@ func think_rusher(delta: float, target: Vector3, distance: float) -> void:
 				if game.player.try_block_melee(global_position + Vector3.UP):
 					yank(game.player.position)
 				else:
-					game.player.take_damage(15 * game.damage_modifier)
+					game.player.take_damage(float(stats.get("dmg", 15)) * game.damage_modifier)
 		if attack_time > 0.55:
 			attack = ""
 			cooldown = randf_range(1.0, 1.5)
