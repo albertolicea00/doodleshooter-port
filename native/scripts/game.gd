@@ -1112,7 +1112,7 @@ func show_controls(return_to: Callable = Callable(), return_label: String = "") 
 		"{G} grenade · hold to throw further   {H} smoke",
 		"{Tab} scoreboard (bot / network matches)   {Esc} pause",
 		"{LMB + RMB} charged katana execution in survival",
-		"{1–7 / Wheel} switch weapons"
+		"{1–7 / Wheel} switch weapons   {MMB} radial weapon wheel"
 	])
 	var ps5_lines: Array[String] = [
 		"{L stick} move   {R stick / Gyro} look   {L3} toggle sprint",

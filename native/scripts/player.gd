@@ -125,6 +125,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not game.playing or not alive:
 		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		if game.weapon_wheel != null and game.weapon_wheel.mouse_held:
+			return
 		look(event.relative * 0.0024)
 	if event.is_action_pressed("sprint_toggle"):
 		pad_sprint = not pad_sprint

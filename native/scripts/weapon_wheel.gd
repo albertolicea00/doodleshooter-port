@@ -23,6 +23,8 @@ var touch_vec = Vector2.ZERO
 var touch_hold = 0.0
 var release_timer = 0.0
 var suppressed_until_lift = false
+var mouse_held = false
+var mouse_offset = Vector2.ZERO
 var font: Font
 
 func _ready() -> void:
@@ -48,15 +50,53 @@ func reset() -> void:
 	touch_hold = 0.0
 	release_timer = 0.0
 	suppressed_until_lift = false
+	mouse_held = false
+	mouse_offset = Vector2.ZERO
 	if game != null:
 		game.touchpad_scoreboard = false
+
+func _is_active_play() -> bool:
+	return game != null and game.playing and not game.menu.visible and is_instance_valid(game.player) and game.player.alive
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_MIDDLE:
+		if event.pressed:
+			if not _is_active_play():
+				return
+			mouse_held = true
+			mouse_offset = Vector2.ZERO
+			touch_vec = Vector2.ZERO
+			hovered = -1
+			open = true
+			visible = true
+			queue_redraw()
+		elif mouse_held:
+			if _is_active_play() and hovered >= 0 and hovered != game.player.weapon_index:
+				game.player.switch_weapon(hovered)
+			reset()
+	elif event is InputEventMouseMotion and mouse_held:
+		if not _is_active_play():
+			reset()
+			return
+		mouse_offset = (mouse_offset + event.relative).limit_length(R_INNER * 1.4)
+		touch_vec = mouse_offset / (R_INNER * 1.4)
+		var dist = touch_vec.length()
+		if dist >= SELECT_RADIUS:
+			hovered = sector_for(touch_vec)
+		elif dist < CANCEL_RADIUS:
+			hovered = -1
+		queue_redraw()
 
 func _process(delta: float) -> void:
 	if game == null:
 		return
+	var active_play = _is_active_play()
+	if mouse_held:
+		if not active_play:
+			reset()
+		return
 	var pad = Input.get_magnetometer()
 	var state = roundi(pad.z)
-	var active_play = game.playing and not game.menu.visible and is_instance_valid(game.player) and game.player.alive
 	if not active_play:
 		if open or visible or game.touchpad_scoreboard:
 			reset()
