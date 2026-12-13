@@ -12,94 +12,111 @@ All port UI and project documentation are in English. Original-game attribution 
 
 ## 📑 Contents
 
-- [🗺️ Maps](#-maps)
-- [Survival enemies](#survival-enemies)
-- [Survival bosses](#survival-bosses)
-- [🕹️ Controls](#-controls)
-- [🎮 Offline play](#-offline-play)
-- [📡 Local network (LAN)](#-local-network-lan)
-- [🌐 Experimental online play](#-experimental-online-play)
-- [🚀 Run](#-run)
-- [✅ Verification](#-verification)
-- [🤖 Android](#-android)
-- [🍎 iOS](#-ios)
-- [💻 Desktop (Windows, Linux, macOS)](#-desktop-windows-linux-macos)
-- [🛠️ Tech stack](#-tech-stack)
-- [📁 Reference and layout](#-reference-and-layout)
-- [🙌 Credits](#-credits)
+- [🗺️ Maps](#-maps) — original and port maps with stats
+- [👾 Survival enemies](#-survival-enemies) — the seven enemy types
+- [💀 Survival bosses](#-survival-bosses) — original and port bosses by wave
+- [🕹️ Controls](#-controls) — keyboard, controller, and touch
+- [🎮 Offline play](#-offline-play) — Survival and bot matches
+- [📡 Local network (LAN)](#-local-network-lan) — host and join on the same network
+- [🌐 Experimental online play](#-experimental-online-play) — online lobbies (experimental)
+- [🚀 Run](#-run) — open and play from source
+- [✅ Verification](#-verification) — checks, tests, and replay recording
+- [🤖 Android](#-android) — APK builds and signing
+- [🍎 iOS](#-ios) — iOS export (deferred)
+- [💻 Desktop (Windows, Linux, macOS)](#-desktop-windows-linux-macos) — desktop builds
+- [🛠️ Tech stack](#-tech-stack) — engine and tools
+- [📁 Reference and layout](#-reference-and-layout) — upstream snapshot and folders
+- [🙌 Credits](#-credits) — original game and licenses
 
 ## 🗺️ Maps
 
 **Doodle District**, **Doodle Jungle**, and **Doodle Mexico** come from the original game (*Jungle* comes from the deployed web version archived separately on November 19, 2026). The other seven are **port additions** and are *not* part of the original. All are shown in the port's coloured-pencil shading; the original hatching is available in **Settings**.
 
-| | | |
-| --- | --- | --- |
-| ![Doodle District](docs/screenshots/maps/district.jpg) **Doodle District** *(original)* | ![Doodle Jungle](docs/screenshots/maps/jungle.jpg) **Doodle Jungle** *(original)* | ![Doodle Mexico](docs/screenshots/maps/mexico.jpg) **Doodle Mexico** *(original)* |
-| 116 × 116 · 8 meshes · 520 colliders | 208 × 208 · 970 meshes · 667 colliders | 134 × 134 · 347 meshes · 324 colliders |
-| 9 draw calls · 1.98 ms/frame | 945 draw calls · 3.30 ms/frame | 294 draw calls · 2.89 ms/frame |
-| ![Doodle Castle](docs/screenshots/maps/castle.jpg) **Doodle Castle** *(port)* | ![Doodle Harbor](docs/screenshots/maps/harbor.jpg) **Doodle Harbor** *(port)* | ![Doodle Pyramid](docs/screenshots/maps/pyramid.jpg) **Doodle Pyramid** *(port)* |
-| 100 × 100 · 25 meshes · 201 colliders | 104 × 104 · 24 meshes · 174 colliders | 108 × 108 · 18 meshes · 230 colliders |
-| 24 draw calls · 1.64 ms/frame | 25 draw calls · 1.67 ms/frame | 19 draw calls · 1.71 ms/frame |
-| ![Doodle Station](docs/screenshots/maps/station.jpg) **Doodle Station** *(port)* | ![Doodle Forest](docs/screenshots/maps/forest.jpg) **Doodle Forest** *(port)* | ![Doodle School](docs/screenshots/maps/school.jpg) **Doodle School** *(port)* |
-| 104 × 104 · 24 meshes · 245 colliders | 108 × 108 · 19 meshes · 208 colliders | 104 × 104 · 28 meshes · 193 colliders |
-| 25 draw calls · 1.87 ms/frame | 20 draw calls · 1.91 ms/frame | 27 draw calls · 1.73 ms/frame |
-| ![Doodle Base](docs/screenshots/maps/military.jpg) **Doodle Base** *(port)* | | |
-| 108 × 108 · 18 meshes · 256 colliders |  |  |
-| 19 draw calls · 1.90 ms/frame |  |  |
+<table>
+  <tr>
+    <td width="32%"><img src="docs/screenshots/maps/district.jpg" alt="Doodle District" /></td>
+    <td width="18%" valign="middle"><b>Doodle District</b><br /><sub><i>original</i><br />116 × 116<br />8 meshes<br />520 colliders<br />9 draw calls<br />1.98 ms/frame</sub></td>
+    <td width="32%"><img src="docs/screenshots/maps/jungle.jpg" alt="Doodle Jungle" /></td>
+    <td width="18%" valign="middle"><b>Doodle Jungle</b><br /><sub><i>original</i><br />208 × 208<br />970 meshes<br />667 colliders<br />945 draw calls<br />3.30 ms/frame</sub></td>
+  </tr>
+  <tr>
+    <td width="32%"><img src="docs/screenshots/maps/mexico.jpg" alt="Doodle Mexico" /></td>
+    <td width="18%" valign="middle"><b>Doodle Mexico</b><br /><sub><i>original</i><br />134 × 134<br />347 meshes<br />324 colliders<br />294 draw calls<br />2.89 ms/frame</sub></td>
+    <td width="32%"><img src="docs/screenshots/maps/castle.jpg" alt="Doodle Castle" /></td>
+    <td width="18%" valign="middle"><b>Doodle Castle</b><br /><sub><i>port addition</i><br />100 × 100<br />25 meshes<br />201 colliders<br />24 draw calls<br />1.64 ms/frame</sub></td>
+  </tr>
+  <tr>
+    <td width="32%"><img src="docs/screenshots/maps/harbor.jpg" alt="Doodle Harbor" /></td>
+    <td width="18%" valign="middle"><b>Doodle Harbor</b><br /><sub><i>port addition</i><br />104 × 104<br />24 meshes<br />174 colliders<br />25 draw calls<br />1.67 ms/frame</sub></td>
+    <td width="32%"><img src="docs/screenshots/maps/pyramid.jpg" alt="Doodle Pyramid" /></td>
+    <td width="18%" valign="middle"><b>Doodle Pyramid</b><br /><sub><i>port addition</i><br />108 × 108<br />18 meshes<br />230 colliders<br />19 draw calls<br />1.71 ms/frame</sub></td>
+  </tr>
+  <tr>
+    <td width="32%"><img src="docs/screenshots/maps/station.jpg" alt="Doodle Station" /></td>
+    <td width="18%" valign="middle"><b>Doodle Station</b><br /><sub><i>port addition</i><br />104 × 104<br />24 meshes<br />245 colliders<br />25 draw calls<br />1.87 ms/frame</sub></td>
+    <td width="32%"><img src="docs/screenshots/maps/forest.jpg" alt="Doodle Forest" /></td>
+    <td width="18%" valign="middle"><b>Doodle Forest</b><br /><sub><i>port addition</i><br />108 × 108<br />19 meshes<br />208 colliders<br />20 draw calls<br />1.91 ms/frame</sub></td>
+  </tr>
+  <tr>
+    <td width="32%"><img src="docs/screenshots/maps/school.jpg" alt="Doodle School" /></td>
+    <td width="18%" valign="middle"><b>Doodle School</b><br /><sub><i>port addition</i><br />104 × 104<br />28 meshes<br />193 colliders<br />27 draw calls<br />1.73 ms/frame</sub></td>
+    <td width="32%"><img src="docs/screenshots/maps/military.jpg" alt="Doodle Base" /></td>
+    <td width="18%" valign="middle"><b>Doodle Base</b><br /><sub><i>port addition</i><br />108 × 108<br />18 meshes<br />256 colliders<br />19 draw calls<br />1.90 ms/frame</sub></td>
+  </tr>
+</table>
+
+<details>
+<summary><sub>About the map stats</sub></summary>
 
 Dimensions are the ground footprint in world units. Mesh counts refer to Godot mesh instances. One mesh can batch several props. Collider counts include grappling targets.
 
 Performance figures are medians from 180 frames after a 60-frame warmup, using the scenic screenshot camera and static Survival map geometry. Measurements were taken at 1280 × 720 on an Apple M4 with macOS 26.5.1 and Godot 4.6.3 Compatibility, with VSync disabled. Run `make benchmark-maps` from a graphical desktop session to measure on your hardware.
 
+</details>
+
 Regenerate screenshots with `make screenshots` (*desktop renders, converted with macOS `sips`*).
 
-## Survival enemies
+## 👾 Survival enemies
 
-| | | |
-| --- | --- | --- |
-| ![Grunt](docs/screenshots/enemies/grunt.png) | ![Rusher](docs/screenshots/enemies/rusher.png) | ![Bomber](docs/screenshots/enemies/bomber.png) |
-| **Grunt** | **Rusher** | **Bomber** |
-| 100 base HP · 100 base points | 70 base HP · 120 base points | 26 base HP · 150 base points |
-| Fires short rifle bursts | Closes in for a blade lunge | Lights its fuse at close range |
-| ![Sniper](docs/screenshots/enemies/sniper.png) | ![Flyer](docs/screenshots/enemies/flyer.png) | ![Heavy](docs/screenshots/enemies/heavy.png) |
-| **Sniper** | **Flyer** | **Heavy** |
-| 60 base HP · 180 base points | 40 base HP · 140 base points | 320 base HP · 260 base points |
-| Tracks targets with a laser before firing | Circles overhead and dives | Fires shotgun blasts |
-| ![Shield Bearer](docs/screenshots/enemies/shield.png) |  |  |
-| **Shield Bearer** |  |  |
-| 150 base HP · 200 base points |  |  |
-| Blocks frontal body shots and fires a pistol |  |  |
+All seven enemy types come from the original game. HP and points are base values.
+
+<table>
+  <tr>
+    <td align="center" valign="top" width="25%"><img src="docs/screenshots/enemies/grunt.png" alt="Grunt" /><br /><b>Grunt</b><br /><sub>100 HP · 100 pts<br />Short rifle bursts</sub></td>
+    <td align="center" valign="top" width="25%"><img src="docs/screenshots/enemies/rusher.png" alt="Rusher" /><br /><b>Rusher</b><br /><sub>70 HP · 120 pts<br />Blade lunge</sub></td>
+    <td align="center" valign="top" width="25%"><img src="docs/screenshots/enemies/bomber.png" alt="Bomber" /><br /><b>Bomber</b><br /><sub>26 HP · 150 pts<br />Lights fuse up close</sub></td>
+    <td align="center" valign="top" width="25%"><img src="docs/screenshots/enemies/sniper.png" alt="Sniper" /><br /><b>Sniper</b><br /><sub>60 HP · 180 pts<br />Laser-tracked shots</sub></td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="25%"><img src="docs/screenshots/enemies/flyer.png" alt="Flyer" /><br /><b>Flyer</b><br /><sub>40 HP · 140 pts<br />Circles and dives</sub></td>
+    <td align="center" valign="top" width="25%"><img src="docs/screenshots/enemies/heavy.png" alt="Heavy" /><br /><b>Heavy</b><br /><sub>320 HP · 260 pts<br />Shotgun blasts</sub></td>
+    <td align="center" valign="top" width="25%"><img src="docs/screenshots/enemies/shield.png" alt="Shield Bearer" /><br /><b>Shield Bearer</b><br /><sub>150 HP · 200 pts<br />Blocks frontal shots, pistol</sub></td>
+  </tr>
+</table>
 
 Regenerate the portraits with `make capture-enemies` from a graphical desktop session.
 
-## Survival bosses
+## 💀 Survival bosses
 
-| | | |
-| --- | --- | --- |
-| ![The Doodler](docs/screenshots/bosses/the-doodler.png) | ![The Eraser](docs/screenshots/bosses/the-eraser.png) | ![The Inkblot](docs/screenshots/bosses/the-inkblot.png) |
-| **The Doodler** *(Wave 5)* | **The Eraser** *(Wave 10)* | **The Inkblot** *(Wave 15)* |
-| 2,600 base HP · 2,500 base points | 3,400 base HP · 3,200 base points | 3,000 base HP · 3,600 base points |
-| Projectile throw and stomp | Charge and rub | Hop, ink spray, and summon |
+The Doodler, The Eraser, and The Inkblot come from the original game. The other six are **port additions** (*not* part of the original) and debut after the original three in the main rotation. HP and points are base values.
 
-<!--
-### Port bosses
-
-These six bosses debut after the original three in the main rotation.
--->
-
-| | | |
-| --- | --- | --- |
-| ![The Ruler](docs/screenshots/bosses/the-ruler.png) | ![The Compass](docs/screenshots/bosses/the-compass.png) | ![The Stapler](docs/screenshots/bosses/the-stapler.png) |
-| **The Ruler** *(Wave 20)* | **The Compass** *(Wave 25)* | **The Stapler** *(Wave 30)* |
-| 3,300 base HP · 3,800 base points | 3,500 base HP · 4,100 base points | 3,800 base HP · 4,400 base points |
-| Sweeps a marked lane | Sweeps an expanding circle | Fires staples and leaves temporary obstacles |
-
-| | | |
-| --- | --- | --- |
-| ![The Highlighter](docs/screenshots/bosses/the-highlighter.png) | ![The Paper Plane](docs/screenshots/bosses/the-paper-plane.png) | ![The Binder](docs/screenshots/bosses/the-binder.png) |
-| **The Highlighter** *(Wave 35)* | **The Paper Plane** *(Wave 40)* | **The Binder** *(Wave 45)* |
-| 3,700 base HP · 4,700 base points | 3,600 base HP · 5,000 base points | 4,400 base HP · 5,400 base points |
-| Draws a strip of slowing ink | Marks its path before diving | Blocks frontal damage with its covers and fires a fan of pages |
+<table>
+  <tr>
+    <td align="center" valign="top" width="33%"><img src="docs/screenshots/bosses/the-doodler.png" alt="The Doodler" /><br /><b>The Doodler</b><br /><sub>Wave 5 · <i>original</i><br />2,600 HP · 2,500 pts<br />Throw and stomp</sub></td>
+    <td align="center" valign="top" width="33%"><img src="docs/screenshots/bosses/the-eraser.png" alt="The Eraser" /><br /><b>The Eraser</b><br /><sub>Wave 10 · <i>original</i><br />3,400 HP · 3,200 pts<br />Charge and rub</sub></td>
+    <td align="center" valign="top" width="33%"><img src="docs/screenshots/bosses/the-inkblot.png" alt="The Inkblot" /><br /><b>The Inkblot</b><br /><sub>Wave 15 · <i>original</i><br />3,000 HP · 3,600 pts<br />Hop, ink spray, summon</sub></td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="33%"><img src="docs/screenshots/bosses/the-ruler.png" alt="The Ruler" /><br /><b>The Ruler</b><br /><sub>Wave 20 · <i>port addition</i><br />3,300 HP · 3,800 pts<br />Sweeps a marked lane</sub></td>
+    <td align="center" valign="top" width="33%"><img src="docs/screenshots/bosses/the-compass.png" alt="The Compass" /><br /><b>The Compass</b><br /><sub>Wave 25 · <i>port addition</i><br />3,500 HP · 4,100 pts<br />Expanding circle sweep</sub></td>
+    <td align="center" valign="top" width="33%"><img src="docs/screenshots/bosses/the-stapler.png" alt="The Stapler" /><br /><b>The Stapler</b><br /><sub>Wave 30 · <i>port addition</i><br />3,800 HP · 4,400 pts<br />Staples and obstacles</sub></td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="33%"><img src="docs/screenshots/bosses/the-highlighter.png" alt="The Highlighter" /><br /><b>The Highlighter</b><br /><sub>Wave 35 · <i>port addition</i><br />3,700 HP · 4,700 pts<br />Slowing ink strip</sub></td>
+    <td align="center" valign="top" width="33%"><img src="docs/screenshots/bosses/the-paper-plane.png" alt="The Paper Plane" /><br /><b>The Paper Plane</b><br /><sub>Wave 40 · <i>port addition</i><br />3,600 HP · 5,000 pts<br />Marked dive</sub></td>
+    <td align="center" valign="top" width="33%"><img src="docs/screenshots/bosses/the-binder.png" alt="The Binder" /><br /><b>The Binder</b><br /><sub>Wave 45 · <i>port addition</i><br />4,400 HP · 5,400 pts<br />Front block, page fan</sub></td>
+  </tr>
+</table>
 
 Boss waves and checkpoints occur every five waves. The nine-boss rotation restarts at wave 50. Easy and Normal spawn one boss. Hard adds a second from wave 25. Insane spawns two from wave 20 and three from wave 40. Bosses in each group spawn together, and each has its own health bar. Difficulty adjusts boss health, and each later rotation raises it.
 
