@@ -160,7 +160,7 @@ func update(delta: float) -> void:
 			player_shield = 2
 	game.hud.score_text = tr("Kills %d / %d") % [scores.player.kills, kill_limit]
 	game.hud.combo_text = ""
-	game.hud.boss_name = ""
+	game.hud.boss_bars.clear()
 	game.hud.info = [["%02d:%02d" % [int(remaining) / 60, int(remaining) % 60], true], [tr("%d bots · %s") % [bots.size(), [tr("Easy"), tr("Normal"), tr("Hard"), tr("Insane")][difficulty]], false]]
 	var standings = sorted_scores()
 	game.scoreboard.text = tr("OFFLINE FREE FOR ALL\n") + "\n".join(standings.map(func(entry): return tr("%s     %d K / %d D") % [_score_name(entry), entry.kills, entry.deaths]))

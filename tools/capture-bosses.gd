@@ -2,9 +2,12 @@ extends SceneTree
 
 const OUTPUT_DIR = "res://../docs/screenshots/bosses"
 const CARD_SIZE = Vector2i(368, 228)
-const FILE_NAMES = ["the-doodler.png", "the-eraser.png", "the-inkblot.png"]
+const FILE_NAMES = ["the-doodler.png", "the-eraser.png", "the-inkblot.png",
+	"the-ruler.png", "the-compass.png", "the-stapler.png",
+	"the-highlighter.png", "the-paper-plane.png", "the-binder.png"]
 const PAPER = Color("#fffcf3")
-const BOSS_IDS = ["boss", "eraser", "inkblot"]
+const BOSS_IDS = PortBossDesigns.ROTATION
+const COLUMNS = 3
 
 func _initialize() -> void:
 	capture.call_deferred()
@@ -16,7 +19,7 @@ func capture() -> void:
 		push_error("Could not create boss capture directory: %s" % error_string(directory_error))
 		quit(directory_error)
 		return
-	root.size = Vector2i(CARD_SIZE.x * BOSS_IDS.size(), CARD_SIZE.y)
+	root.size = Vector2i(CARD_SIZE.x * COLUMNS, CARD_SIZE.y * ceili(float(BOSS_IDS.size()) / COLUMNS))
 	root.content_scale_size = root.size
 	root.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 	var page := ColorRect.new()
@@ -48,7 +51,7 @@ func capture() -> void:
 	quit(result)
 
 func card_origin(index: int) -> Vector2i:
-	return Vector2i(index * CARD_SIZE.x, 0)
+	return Vector2i((index % COLUMNS) * CARD_SIZE.x, int(index / COLUMNS) * CARD_SIZE.y)
 
 func add_portrait(card: Control, id: String) -> void:
 	var view := SubViewport.new()
@@ -75,7 +78,8 @@ func add_portrait(card: Control, id: String) -> void:
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	camera.size = maxf(bounds.size.y * 1.18, bounds.size.x * 0.8)
 	view.add_child(camera)
-	camera.position = center + Vector3(0.4, 0.12, 5.0)
+	var angle := Vector3(1.0, 4.3, 4.0) if id == "paper_plane" else Vector3(0.4, 0.12, 5.0)
+	camera.position = center + angle
 	camera.look_at(center)
 	ReferenceAssets.add_camera_outline(camera)
 	camera.make_current()

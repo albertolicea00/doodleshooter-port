@@ -9,8 +9,7 @@ var touch_mode = false
 var score_text = ""
 var combo_text = ""
 var info: Array = []
-var boss_name = ""
-var boss_fraction = 0.0
+var boss_bars: Array[Dictionary] = []
 var font: Font
 var popups: Array = []
 
@@ -133,17 +132,29 @@ func _draw() -> void:
 		_draw_slots(player, right, bottom)
 	if katana:
 		_draw_focus(player, maxf(size.x * 0.045, inset[0] + 24))
-	if boss_name != "":
-		var boss_width = font.get_string_size(boss_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x
-		# On touch the top centre holds the score and grenade buttons, so the boss bar sits below them.
-		var boss_y = inset[1] + 176 if touch_mode else size.y * 0.06 + 24
-		write(Vector2(size.x * 0.5 - boss_width * 0.5, boss_y), boss_name, 26, ink_tone)
-		bar(Rect2(size.x * 0.5 - 210, boss_y + 8, 420, 20), boss_fraction, red_tone, 7.0)
+	if not boss_bars.is_empty():
+		_draw_boss_bars(inset[1], ink_tone, red_tone)
 	_draw_crosshair(player, size * 0.5)
 	for i in popups.size():
 		var entry: Dictionary = popups[i]
 		var rise = (1.2 - entry.life) * 40.0
 		write(size * 0.5 + Vector2(46, -18 - rise - i * 4), entry.text, 28, Color(red_tone, clampf(entry.life * 2.0, 0, 1)))
+
+func _draw_boss_bars(top: float, ink_tone: Color, red_tone: Color) -> void:
+	var multiple := boss_bars.size() > 1
+	var width := minf(224.0 if multiple else 420.0, size.x * 0.59 / boss_bars.size())
+	var gap := 20.0 if multiple else 0.0
+	var bar_y := top + 176 if touch_mode else size.y * 0.06 + 24
+	var left := (size.x - width * boss_bars.size() - gap * (boss_bars.size() - 1)) * 0.5
+	for boss in boss_bars:
+		var font_size := 22 if multiple else 26
+		var label_width := font.get_string_size(boss.name, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+		if multiple and label_width > width:
+			font_size = maxi(14, floori(font_size * width / label_width))
+			label_width = font.get_string_size(boss.name, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+		write(Vector2(left + (width - label_width) * 0.5, bar_y), boss.name, font_size, ink_tone)
+		bar(Rect2(left, bar_y + 8, width, 20), boss.fraction, red_tone, 7.0)
+		left += width + gap
 
 func _draw_slots(player: DoodlePlayer, right: float, bottom: float) -> void:
 	var ink_tone = _ink_color()

@@ -192,6 +192,10 @@ func _ready() -> void:
 	best = int(preferences.get_value("progress", "best", 0))
 	checkpoint = int(preferences.get_value("progress", "checkpoint", 0))
 	enemy_stats = ReferenceAssets.read_json("enemy_stats")
+	for id in PortBossDesigns.STATS:
+		var stats: Dictionary = PortBossDesigns.STATS[id].duplicate()
+		stats.merge({"boss": true, "port": true, "scale": 2.6})
+		enemy_stats[id] = stats
 	sound = DoodleSound.new()
 	add_child(sound)
 	for setting in ["music_enabled", "music_volume", "effects_volume", "enabled"]:
@@ -1883,7 +1887,7 @@ func start_wave(number: int) -> void:
 	swarm = selection == 3
 	var count = roundi(mini(5 + wave * 2, 32 + wave) * (1.35 if swarm else 1.0) * [0.5, 0.75, 1.0, 1.3][difficulty] * [1.0, 1.6, 2.4][wave_size])
 	if wave % 5 == 0:
-		spawn_queue.append(["boss", "eraser", "inkblot"][int((wave - 5) / 5) % 3])
+		spawn_queue.append_array(PortBossDesigns.wave_roster(wave, difficulty))
 		count = maxi(1, roundi((7 + wave) * 0.5)) if difficulty == 0 else 7 + wave
 		checkpoint = maxi(checkpoint, wave)
 		save_progress()
@@ -2014,11 +2018,13 @@ func _process(delta: float) -> void:
 		hud.info.append([tr(modifier), true])
 	hud.info.append([tr("%d enemies left") % (enemies.size() + spawn_queue.size()), false])
 	center_text.text = tr("Next wave in %d") % ceili(intermission) if intermission > 0 else ""
-	hud.boss_name = ""
+	hud.boss_bars.clear()
 	for enemy in enemies:
 		if enemy.stats.get("boss", false):
-			hud.boss_name = tr(enemy.stats.name)
-			hud.boss_fraction = enemy.hp / enemy.max_hp
+			var title: String = tr(enemy.stats.name)
+			if enemy.stats.get("port", false):
+				title += " · " + tr("Port boss")
+			hud.boss_bars.append({"name": title, "fraction": enemy.hp / enemy.max_hp})
 	if intermission > 0:
 		intermission -= delta
 		if intermission <= 0:
@@ -2026,7 +2032,7 @@ func _process(delta: float) -> void:
 	elif not spawn_queue.is_empty():
 		spawn_timer -= delta
 		if spawn_timer <= 0 and enemies.size() < mini(4 + int(wave * 0.9), 18 + int(wave / 3)) + [0, 4, 9][wave_size]:
-			spawn_enemy(spawn_queue.pop_front())
+			spawn_survival_group()
 			spawn_timer = maxf(0.7, 2.9 - wave * 0.13)
 	elif enemies.is_empty():
 		intermission = 8.0
@@ -2046,9 +2052,17 @@ func _process(delta: float) -> void:
 				break
 	_update_effects(delta)
 
-func spawn_enemy(kind: String) -> DoodleEnemy:
+func spawn_survival_group() -> void:
+	var first: String = spawn_queue.pop_front()
+	var leader := spawn_enemy(first)
+	if enemy_stats[first].get("boss", false):
+		var occupied: Array[Vector3] = [leader.position]
+		while not spawn_queue.is_empty() and enemy_stats[spawn_queue.front()].get("boss", false):
+			occupied.append(spawn_enemy(spawn_queue.pop_front(), occupied).position)
+
+func spawn_enemy(kind: String, occupied: Array[Vector3] = []) -> DoodleEnemy:
 	var point: Vector3
-	if kind == "flyer":
+	if enemy_stats[kind].get("flying", false):
 		var angle := randf() * TAU
 		var radius := randf_range(22.0, 32.0)
 		point = flyer_spawn_point(player.position + Vector3(cos(angle) * radius, randf_range(12.0, 18.0), sin(angle) * radius))
@@ -2058,8 +2072,14 @@ func spawn_enemy(kind: String) -> DoodleEnemy:
 		for spot in spots:
 			if spot.distance_to(player.position) > 14:
 				far.append(spot)
-		point = far.pick_random() if not far.is_empty() else spots.pick_random()
-	var enemy = DoodleEnemy.new()
+		var candidates: Array = far if not far.is_empty() else spots
+		if not occupied.is_empty():
+			var separated := candidates.filter(func(spot: Vector3) -> bool:
+				return occupied.all(func(used: Vector3) -> bool: return spot.distance_to(used) > 7.0))
+			if not separated.is_empty():
+				candidates = separated
+		point = candidates.pick_random()
+	var enemy: DoodleEnemy = DoodlePortBoss.new() if PortBossDesigns.STATS.has(kind) else DoodleEnemy.new()
 	enemy.kind = kind
 	enemy.game = self
 	add_child(enemy)
@@ -2157,10 +2177,11 @@ func tracer(from: Vector3, to: Vector3, ink: int = 0) -> void:
 	line_between(node, from, to)
 	effects.append({"node": node, "life": 0.09})
 
-func fire_projectile(from: Vector3, direction: Vector3, speed: float, damage: float, reflected: bool = false, blast: float = 0.0) -> void:
+func fire_projectile(from: Vector3, direction: Vector3, speed: float, damage: float, reflected: bool = false, blast: float = 0.0) -> MeshInstance3D:
 	var node = make_line(0 if reflected else 1, 0.04)
 	line_between(node, from, from + direction * 0.5)
 	projectiles.append({"node": node, "position": from, "velocity": direction * speed, "damage": damage, "life": PROJECTILE_LIFETIME, "reflected": reflected, "blast": blast})
+	return node
 
 # A smoke cloud hides the player from any enemy whose line of sight crosses it.
 func smoke_blocks(from: Vector3, to: Vector3) -> bool:
@@ -3012,6 +3033,22 @@ func run_smoke() -> void:
 	level.hit_prop(prop.body, 999)
 	assert(level.breakables.size() == count - 1)
 	assert(spawn_queue[0] == "boss")
+	for index in range(PortBossDesigns.ROTATION.size() + 1):
+		assert(PortBossDesigns.wave_roster(5 + 5 * index, 1) == [PortBossDesigns.ROTATION[index % PortBossDesigns.ROTATION.size()]])
+	assert(PortBossDesigns.wave_roster(20, 2) == ["ruler"])
+	assert(PortBossDesigns.wave_roster(25, 2) == ["compass", "inkblot"])
+	assert(PortBossDesigns.wave_roster(20, 3) == ["ruler", "eraser"])
+	assert(PortBossDesigns.wave_roster(40, 3) == ["paper_plane", "stapler", "ruler"])
+	var wave_five_queue := spawn_queue.duplicate()
+	spawn_queue.assign(["paper_plane", "stapler", "ruler", "grunt"])
+	spawn_survival_group()
+	assert(enemies.size() == 3 and spawn_queue == ["grunt"], "A boss group must spawn in one batch")
+	for boss in enemies:
+		boss.laser.free()
+		boss.free()
+	enemies.clear()
+	spawn_queue.assign(wave_five_queue)
+	await _smoke_port_boss_attacks()
 	var outside_flight := flyer_spawn_point(Vector3(90, 50, -90))
 	assert(absf(outside_flight.x) <= 58.0 and absf(outside_flight.z) <= 58.0, "Flyers must spawn within the original Mexico flight limits")
 	for kind in enemy_stats:
@@ -3248,6 +3285,69 @@ func run_smoke() -> void:
 	# Let the audio thread release stopped playback before engine shutdown.
 	await get_tree().create_timer(0.1).timeout
 	get_tree().quit()
+
+func _smoke_port_boss_attacks() -> void:
+	var player_start = player.position
+	var player_velocity = player.velocity
+	var player_hp = player.hp
+	var floor := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var slab := BoxShape3D.new()
+	slab.size = Vector3(32, 1, 28)
+	shape.shape = slab
+	floor.add_child(shape)
+	add_child(floor)
+	floor.position = Vector3(0, 119.5, 0)
+	player.position = Vector3(8, 120, 0)
+	player.set_physics_process(false)
+	for id in PortBossDesigns.STATS:
+		var boss := spawn_enemy(id) as DoodlePortBoss
+		boss.set_physics_process(false)
+		boss.position = Vector3(0, 120, 0)
+		boss.model.rotation.y = PI * 0.5
+		player.hp = 120.0
+		await get_tree().physics_frame
+		boss.prepare_attack(player.position)
+		assert(is_instance_valid(boss.warning), "%s must telegraph its attack" % id)
+		var before := projectiles.size()
+		boss.think_boss(1.01, player.position, 8.0)
+		match id:
+			"ruler":
+				assert(player.hp < 120.0, "The Ruler must damage players inside its sweep")
+			"compass":
+				assert(player.hp < 120.0, "The Compass must damage players inside its marked radius")
+			"highlighter":
+				assert(player.ink_slow_time > 0.0, "The Highlighter must slow players inside its ink")
+			"paper_plane":
+				assert(boss.velocity.x > 0.0, "The Paper Plane must dive toward its marked endpoint")
+			"binder", "stapler":
+				assert(projectiles.size() == before + 1, "%s must launch its first shot" % id)
+		if id == "binder":
+			var hp: float = boss.hp
+			boss.take_damage(100)
+			assert(is_equal_approx(boss.hp, hp - 100), "An open Binder takes full damage")
+			boss.finish_attack()
+			boss.take_damage(100)
+			assert(is_equal_approx(boss.hp, hp - 125), "A closed Binder shields its front")
+		elif id == "stapler":
+			var effect_count := effects.size()
+			boss.think_boss(0.6, player.position, 8.0)
+			assert(effects.size() > effect_count and effects.back().node is StaticBody3D,
+				"The Stapler must leave temporary solid obstacles")
+			while effects.size() > effect_count:
+				effects.pop_back().node.queue_free()
+		while projectiles.size() > before:
+			projectiles.pop_back().node.queue_free()
+		boss.finish_attack()
+		enemies.erase(boss)
+		boss.laser.queue_free()
+		boss.queue_free()
+	player.position = player_start
+	player.velocity = player_velocity
+	player.hp = player_hp
+	player.ink_slow_time = 0.0
+	player.set_physics_process(true)
+	floor.queue_free()
 
 func _smoke_survival_headings() -> void:
 	var saved_checkpoint = checkpoint
@@ -3844,7 +3944,7 @@ func update_online(delta: float) -> void:
 			own_kills = int(entry.kills)
 	hud.score_text = tr("Kills %d / %d") % [own_kills, network.kill_limit]
 	hud.combo_text = ""
-	hud.boss_name = ""
+	hud.boss_bars.clear()
 	hud.info = [["%02d:%02d" % [network.remaining / 60, network.remaining % 60], true], [tr("Lobby ") + network.code, false]]
 	var standings = network.roster.duplicate()
 	standings.sort_custom(func(a, b): return int(a.kills) > int(b.kills))

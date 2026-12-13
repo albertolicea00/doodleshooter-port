@@ -70,6 +70,7 @@ var last_attack = "rifle"
 var blood_level = 0.0
 var resume_frames = 0
 var pad_sprint = false
+var ink_slow_time = 0.0
 
 func _ready() -> void:
 	collision_layer = 2
@@ -187,6 +188,9 @@ func _physics_process(delta: float) -> void:
 	var speed = 10.6 if Input.is_action_pressed("sprint") or pad_sprint or (game.touch != null and game.touch.sprinting) else 6.6
 	if aiming:
 		speed = 4.2
+	if ink_slow_time > 0.0:
+		speed *= 0.5
+		ink_slow_time = maxf(0.0, ink_slow_time - delta)
 	fire_cd -= delta
 	if flash_time > 0.0:
 		flash_time -= delta

@@ -129,8 +129,11 @@ static func build(data: Dictionary) -> Node3D:
 static func model(collection: String, key: String) -> Node3D:
 	var id = collection + ":" + key
 	if not models.has(id):
-		var data: Dictionary = read_json(collection)[key]
-		models[id] = build(data.model if data.has("model") else data)
+		if collection == "enemies" and PortBossDesigns.STATS.has(key):
+			models[id] = PortBossDesigns.model(key)
+		else:
+			var data: Dictionary = read_json(collection)[key]
+			models[id] = build(data.model if data.has("model") else data)
 	return models[id].duplicate()
 
 static func set_map_style(settings: Dictionary) -> void:

@@ -24,8 +24,8 @@ All port UI and project documentation are in English. Original-game attribution 
 - [🍎 iOS](#-ios)
 - [💻 Desktop (Windows, Linux, macOS)](#-desktop-windows-linux-macos)
 - [🛠️ Tech stack](#-tech-stack)
-- [🙌 Credits](#-credits)
 - [📁 Reference and layout](#-reference-and-layout)
+- [🙌 Credits](#-credits)
 
 ## 🗺️ Maps
 
@@ -42,14 +42,34 @@ Regenerate screenshots with `make screenshots` (*desktop renders, converted with
 
 ## Survival bosses
 
-| The Doodler | The Eraser | The Inkblot |
+| | | |
 | --- | --- | --- |
 | ![The Doodler](docs/screenshots/bosses/the-doodler.png) | ![The Eraser](docs/screenshots/bosses/the-eraser.png) | ![The Inkblot](docs/screenshots/bosses/the-inkblot.png) |
-| First appears at wave 5 | First appears at wave 10 | First appears at wave 15 |
+| **The Doodler** *(Wave 5)* | **The Eraser** *(Wave 10)* | **The Inkblot** *(Wave 15)* |
 | 2,600 base HP · 2,500 base points | 3,400 base HP · 3,200 base points | 3,000 base HP · 3,600 base points |
 | Projectile throw and stomp | Charge and rub | Hop, ink spray, and summon |
 
-A boss appears every five waves, and the rotation starts over at wave 20. Difficulty adjusts boss health, and each later rotation raises it. Regenerate the images with `make capture-bosses` from a graphical desktop session.
+### Port bosses
+
+These six bosses debut after the original three in the main rotation.
+
+| | | |
+| --- | --- | --- |
+| ![The Ruler](docs/screenshots/bosses/the-ruler.png) | ![The Compass](docs/screenshots/bosses/the-compass.png) | ![The Stapler](docs/screenshots/bosses/the-stapler.png) |
+| **The Ruler** *(Wave 20)* | **The Compass** *(Wave 25)* | **The Stapler** *(Wave 30)* |
+| 3,300 base HP · 3,800 base points | 3,500 base HP · 4,100 base points | 3,800 base HP · 4,400 base points |
+| Sweeps a marked lane | Sweeps an expanding circle | Fires staples and leaves temporary obstacles |
+
+| | | |
+| --- | --- | --- |
+| ![The Highlighter](docs/screenshots/bosses/the-highlighter.png) | ![The Paper Plane](docs/screenshots/bosses/the-paper-plane.png) | ![The Binder](docs/screenshots/bosses/the-binder.png) |
+| **The Highlighter** *(Wave 35)* | **The Paper Plane** *(Wave 40)* | **The Binder** *(Wave 45)* |
+| 3,700 base HP · 4,700 base points | 3,600 base HP · 5,000 base points | 4,400 base HP · 5,400 base points |
+| Draws a strip of slowing ink | Marks its path before diving | Blocks frontal damage with its covers and fires a fan of pages |
+
+Boss waves and checkpoints occur every five waves. The nine-boss rotation restarts at wave 50. Easy and Normal spawn one boss. Hard adds a second from wave 25. Insane spawns two from wave 20 and three from wave 40. Bosses in each group spawn together, and each has its own health bar. Difficulty adjusts boss health, and each later rotation raises it.
+
+Regenerate the portraits with `make capture-bosses` from a graphical desktop session.
 
 ## 🕹️ Controls
 
@@ -267,10 +287,6 @@ The Mac that built it opens it directly. Only a Developer ID certificate plus Ap
 - **Online lobby server**: **Python 3.11+** (`websockets`)
 - **Asset conversion & audio rendering**: **Node.js**, local **Three.js** reference generators, `ffmpeg`, and `Makefile` scripts
 
-## 🙌 Credits
-
-**Credits** on the main menu contains original-game attribution, source provenance, music/effect credits, engine/font credits, full bundled notices, the font license, and Godot's license, along with links to the original game and reference repository.
-
 ## 📁 Reference and layout
 
 - `native/`: shared native project and gameplay code.
@@ -297,3 +313,7 @@ make assets-audio
 ```
 
 *The renderer reuses existing music files; remove the relevant generated `.ogg` files before regenerating a changed composition. The reference snapshot remains unchanged.*
+
+## 🙌 Credits
+
+**Credits** on the main menu contains original-game attribution, source provenance, music/effect credits, engine/font credits, full bundled notices, the font license, and Godot's license, along with links to the original game and reference repository.

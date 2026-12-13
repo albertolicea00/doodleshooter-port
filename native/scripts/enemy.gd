@@ -38,7 +38,7 @@ func _ready() -> void:
 	stats = game.enemy_stats[kind]
 	hp = float(stats.hp) * game.health_modifier
 	if stats.get("boss", false):
-		hp *= 1.0 + 0.35 * maxf(0, floorf(float(game.wave - 5) / 15.0))
+		hp *= 1.0 + 0.35 * maxf(0, floorf(float(game.wave - 5) / (5.0 * PortBossDesigns.ROTATION.size())))
 	elif game.swarm:
 		hp *= 0.65
 	max_hp = hp
@@ -47,15 +47,15 @@ func _ready() -> void:
 	collision_mask = 1 | 16
 	var shape = CollisionShape3D.new()
 	var capsule = CapsuleShape3D.new()
-	capsule.radius = 0.35 * model_scale
-	capsule.height = 1.85 * model_scale
+	capsule.radius = (0.28 if kind == "paper_plane" else 0.35) * model_scale
+	capsule.height = (0.95 if kind == "paper_plane" else 1.85) * model_scale
 	shape.shape = capsule
 	shape.position.y = capsule.height * 0.5
 	add_child(shape)
 	model = ReferenceAssets.model("enemies", kind)
 	add_child(model)
-	var model_data: Dictionary = ReferenceAssets.read_json("enemies")[kind]
-	for hit in model_data.get("hit_spheres", []):
+	var hit_spheres: Array = PortBossDesigns.HIT_SPHERES[kind] if PortBossDesigns.HIT_SPHERES.has(kind) else ReferenceAssets.read_json("enemies")[kind].get("hit_spheres", [])
+	for hit in hit_spheres:
 		var marker = model.find_child("hit_" + str(hit[0]), true, false)
 		if marker == null:
 			continue
@@ -95,7 +95,7 @@ func _physics_process(delta: float) -> void:
 	var target: Vector3 = game.player.global_position
 	var offset = target - global_position
 	var distance = offset.length()
-	var center = global_position + Vector3.UP * 1.3 * model_scale
+	var center = global_position + Vector3.UP * (0.65 if kind == "paper_plane" else 1.3) * model_scale
 	var query = PhysicsRayQueryParameters3D.create(center, game.player.camera.global_position, 1 | 2, [get_rid()])
 	var hit = get_world_3d().direct_space_state.intersect_ray(query)
 	target_los = not hit.is_empty() and hit.collider == game.player and not game.smoke_blocks(center, game.player.camera.global_position)
@@ -106,10 +106,10 @@ func _physics_process(delta: float) -> void:
 	if stun > 0:
 		velocity.x = move_toward(velocity.x, 0, delta * 8)
 		velocity.z = move_toward(velocity.z, 0, delta * 8)
-	elif stats.get("flying", false):
-		think_flyer(delta, target)
 	elif stats.get("boss", false):
 		think_boss(delta, target, distance)
+	elif stats.get("flying", false):
+		think_flyer(delta, target)
 	elif kind == "bomber":
 		if fuse < 0 and distance < 3.4 and target_los:
 			fuse = 1.05
