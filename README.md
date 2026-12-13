@@ -15,17 +15,18 @@ All port UI and project documentation are in English. Original-game attribution 
 - [🗺️ Maps](#-maps) — original and port maps with stats
 - [👾 Survival enemies](#-survival-enemies) — the seven enemy types
 - [💀 Survival bosses](#-survival-bosses) — original and port bosses by wave
+- [🔫 Weapons](#-weapons) — loadout, damage, and ammo
 - [🕹️ Controls](#-controls) — keyboard, controller, and touch
 - [🎮 Offline play](#-offline-play) — Survival and bot matches
 - [📡 Local network (LAN)](#-local-network-lan) — host and join on the same network
 - [🌐 Experimental online play](#-experimental-online-play) — online lobbies (experimental)
-- [🚀 Run](#-run) — open and play from source
+- [🚀 Run](#-run) — run from source with Godot
 - [✅ Verification](#-verification) — checks, tests, and replay recording
 - [🤖 Android](#-android) — APK builds and signing
 - [🍎 iOS](#-ios) — iOS export (deferred)
 - [💻 Desktop (Windows, Linux, macOS)](#-desktop-windows-linux-macos) — desktop builds
-- [🛠️ Tech stack](#-tech-stack) — engine and tools
-- [📁 Reference and layout](#-reference-and-layout) — upstream snapshot and folders
+- [🛠️ Tech stack](#-tech-stack) — engine, targets, and tools
+- [📁 Reference and layout](#-reference-and-layout) — upstream snapshot, folders, and asset regeneration
 - [🙌 Credits](#-credits) — original game and licenses
 
 ## 🗺️ Maps
@@ -121,6 +122,24 @@ The Doodler, The Eraser, and The Inkblot come from the original game. The other 
 Boss waves and checkpoints occur every five waves. The nine-boss rotation restarts at wave 50. Easy and Normal spawn one boss. Hard adds a second from wave 25. Insane spawns two from wave 20 and three from wave 40. Bosses in each group spawn together, and each has its own health bar. Difficulty adjusts boss health, and each later rotation raises it.
 
 Regenerate the portraits with `make capture-bosses` from a graphical desktop session.
+
+## 🔫 Weapons
+
+Switch with `1`–`7`, the mouse wheel, or the controller (see [Controls](#-controls)). The rifle, shotgun, sniper, katana, and grenade come from the original loadout. The revolver is defined in the original source but was not in its loadout. The SMG, bazooka, and smoke grenade are **port additions** (*not* part of the original).
+
+| Key | Weapon | Origin | Damage | Magazine / reserve | Notes |
+| :---: | --- | --- | ---: | :---: | --- |
+| `1` | **Rifle** | Original | 24 | 35 / 175 | Automatic; accurate when aiming |
+| `2` | **Shotgun** | Original | 19 × 10 pellets | 6 / 36 | Pump action, shell-by-shell reload |
+| `3` | **Sniper** | Original | 150 | 5 / 25 | Bolt action with scope |
+| `4` | **Katana** | Original | 75 | — | Slash combos, block, perfect parry, charged execution |
+| `5` | **Revolver** | Original source *(added to loadout)* | 62 | 6 / 36 | Cylinder reload |
+| `6` | **SMG** | *Port addition* | 15 | 30 / 210 | Fast automatic fire with iron sights |
+| `7` | **Bazooka** | *Port addition* | 160 | 1 / 6 | Rocket with a 5 m blast and an aiming guide |
+| `G` | **Grenade** | Original | Radial | — | Hold to throw further; trajectory preview |
+| `H` | **Smoke grenade** | *Port addition* | — | — | Cloud blocks enemy line of sight and blurs the view |
+
+Damage is the base per-hit value. Survival raises the sniper to 200 (600 on a headshot), the shotgun to 24 per pellet up close, and the bazooka to 210. Bot and network matches use their own balance. See [docs/PARITY.md](docs/PARITY.md) for details.
 
 ## 🕹️ Controls
 
