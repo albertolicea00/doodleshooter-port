@@ -3,6 +3,7 @@ extends Node3D
 
 var data: Dictionary
 var start: Vector3
+var flight_bounds: Rect2
 var spawns: Array[Vector3] = []
 var snipers: Array[Vector3] = []
 var pickup_spots: Array[Vector3] = []
@@ -11,10 +12,24 @@ var movers: Array[Node3D] = []
 var elapsed = 0.0
 var map_animations: Array[Dictionary] = []
 
+func keep_flyer_in_bounds(point: Vector3) -> Vector3:
+	return Vector3(clampf(point.x, flight_bounds.position.x, flight_bounds.end.x), point.y,
+		clampf(point.z, flight_bounds.position.y, flight_bounds.end.y))
+
 func load_map(key: String, arena: bool = false) -> void:
 	data = ReferenceAssets.read_json(key + ("_arena" if arena else ""))
 	ReferenceAssets.set_map_style(data.get("style", {}))
 	start = ReferenceAssets.vector(data.player_start)
+	# Port maps start their collider list with the floor. Original maps have authored limits.
+	var floor_box: Dictionary = data.boxes[0]
+	var map_limits: Dictionary = data.get("bounds", {})
+	if key == "district":
+		map_limits = {"minX": -55, "maxX": 55, "minZ": -55, "maxZ": 55}
+	elif key == "mexico":
+		map_limits = {"minX": -62, "maxX": 62, "minZ": -62, "maxZ": 62}
+	var min_flight := Vector2(map_limits.get("minX", floor_box.min[0]), map_limits.get("minZ", floor_box.min[2]))
+	var max_flight := Vector2(map_limits.get("maxX", floor_box.max[0]), map_limits.get("maxZ", floor_box.max[2]))
+	flight_bounds = Rect2(min_flight, max_flight - min_flight).grow(-4.0)
 	for p in data.spawns:
 		spawns.append(ReferenceAssets.vector(p))
 	for p in data.snipers:

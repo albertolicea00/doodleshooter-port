@@ -2040,14 +2040,18 @@ func _process(delta: float) -> void:
 	_update_effects(delta)
 
 func spawn_enemy(kind: String) -> DoodleEnemy:
-	var spots = level.snipers if kind == "sniper" else level.spawns
-	var far: Array[Vector3] = []
-	for spot in spots:
-		if spot.distance_to(player.position) > 14:
-			far.append(spot)
-	var point: Vector3 = far.pick_random() if not far.is_empty() else spots.pick_random()
+	var point: Vector3
 	if kind == "flyer":
-		point = player.position + Vector3(randf_range(-20, 20), 14, randf_range(-20, 20))
+		var angle := randf() * TAU
+		var radius := randf_range(22.0, 32.0)
+		point = flyer_spawn_point(player.position + Vector3(cos(angle) * radius, randf_range(12.0, 18.0), sin(angle) * radius))
+	else:
+		var spots = level.snipers if kind == "sniper" else level.spawns
+		var far: Array[Vector3] = []
+		for spot in spots:
+			if spot.distance_to(player.position) > 14:
+				far.append(spot)
+		point = far.pick_random() if not far.is_empty() else spots.pick_random()
 	var enemy = DoodleEnemy.new()
 	enemy.kind = kind
 	enemy.game = self
@@ -2055,6 +2059,16 @@ func spawn_enemy(kind: String) -> DoodleEnemy:
 	enemy.position = point + Vector3.UP * 0.1
 	enemies.append(enemy)
 	return enemy
+
+func flyer_spawn_point(candidate: Vector3) -> Vector3:
+	var point := level.keep_flyer_in_bounds(candidate)
+	var eye: Vector3 = player.camera.global_position
+	var query := PhysicsRayQueryParameters3D.create(eye, point, 1 | 16)
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	if not hit.is_empty():
+		# Spawn on the player's side of roofs and walls, with room for the flyer body.
+		point = hit.position.move_toward(eye, 2.0)
+	return level.keep_flyer_in_bounds(point)
 
 func enemy_killed(enemy: DoodleEnemy) -> void:
 	enemies.erase(enemy)
@@ -2980,6 +2994,8 @@ func run_smoke() -> void:
 	level.hit_prop(prop.body, 999)
 	assert(level.breakables.size() == count - 1)
 	assert(spawn_queue[0] == "boss")
+	var outside_flight := flyer_spawn_point(Vector3(90, 50, -90))
+	assert(absf(outside_flight.x) <= 58.0 and absf(outside_flight.z) <= 58.0, "Flyers must spawn within the original Mexico flight limits")
 	for kind in enemy_stats:
 		var e = spawn_enemy(kind)
 		assert(e.model != null)

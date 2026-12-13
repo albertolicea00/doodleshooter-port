@@ -353,7 +353,8 @@ func summon(type: String, count: int, limit: int) -> void:
 	for i in mini(count, limit - live):
 		var enemy = game.spawn_enemy(type)
 		var angle = randf() * TAU
-		enemy.position = position + Vector3(cos(angle) * 3, 2.0 + i if type == "flyer" else 0.2, sin(angle) * 3)
+		var point := position + Vector3(cos(angle) * 3, 2.0 + i if type == "flyer" else 0.2, sin(angle) * 3)
+		enemy.position = game.flyer_spawn_point(point) if type == "flyer" else point
 
 func think_flyer(delta: float, target: Vector3) -> void:
 	fly_time -= delta
@@ -381,6 +382,8 @@ func think_flyer(delta: float, target: Vector3) -> void:
 			cooldown = randf_range(2.8, 4.2)
 	elif fly_time <= 0:
 		fly_state = "orbit"
+	if fly_state != "dive":
+		destination = game.level.keep_flyer_in_bounds(destination)
 	velocity = velocity.move_toward((destination - global_position).normalized() * speed * game.speed_modifier, delta * 22)
 	if is_on_wall() or is_on_floor():
 		velocity.y += delta * 12
