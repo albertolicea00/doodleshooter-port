@@ -13,17 +13,18 @@ All port UI and project documentation are in English. Original-game attribution 
 ## 📑 Contents
 
 - [🗺️ Maps](#-maps)
-- [🚀 Run](#-run)
+- [Survival bosses](#survival-bosses)
 - [🕹️ Controls](#-controls)
-- [🤖 Android](#-android)
 - [🎮 Offline play](#-offline-play)
 - [📡 Local network (LAN)](#-local-network-lan)
-- [🙌 Credits](#-credits)
 - [🌐 Experimental online play](#-experimental-online-play)
+- [🚀 Run](#-run)
+- [✅ Verification](#-verification)
+- [🤖 Android](#-android)
 - [🍎 iOS](#-ios)
 - [💻 Desktop (Windows, Linux, macOS)](#-desktop-windows-linux-macos)
-- [✅ Verification](#-verification)
 - [🛠️ Tech stack](#-tech-stack)
+- [🙌 Credits](#-credits)
 - [📁 Reference and layout](#-reference-and-layout)
 
 ## 🗺️ Maps
@@ -32,29 +33,23 @@ All port UI and project documentation are in English. Original-game attribution 
 
 | | | |
 | --- | --- | --- |
-| ![Doodle District](docs/screenshots/district.jpg) **Doodle District** *(original)* | ![Doodle Jungle](docs/screenshots/jungle.jpg) **Doodle Jungle** *(original)* | ![Doodle Mexico](docs/screenshots/mexico.jpg) **Doodle Mexico** *(original)* |
-| ![Doodle Castle](docs/screenshots/castle.jpg) **Doodle Castle** *(port)* | ![Doodle Harbor](docs/screenshots/harbor.jpg) **Doodle Harbor** *(port)* | ![Doodle Pyramid](docs/screenshots/pyramid.jpg) **Doodle Pyramid** *(port)* |
-| ![Doodle Station](docs/screenshots/station.jpg) **Doodle Station** *(port)* | ![Doodle Forest](docs/screenshots/forest.jpg) **Doodle Forest** *(port)* | ![Doodle School](docs/screenshots/school.jpg) **Doodle School** *(port)* |
-| ![Doodle Base](docs/screenshots/military.jpg) **Doodle Base** *(port)* | | |
+| ![Doodle District](docs/screenshots/maps/district.jpg) **Doodle District** *(original)* | ![Doodle Jungle](docs/screenshots/maps/jungle.jpg) **Doodle Jungle** *(original)* | ![Doodle Mexico](docs/screenshots/maps/mexico.jpg) **Doodle Mexico** *(original)* |
+| ![Doodle Castle](docs/screenshots/maps/castle.jpg) **Doodle Castle** *(port)* | ![Doodle Harbor](docs/screenshots/maps/harbor.jpg) **Doodle Harbor** *(port)* | ![Doodle Pyramid](docs/screenshots/maps/pyramid.jpg) **Doodle Pyramid** *(port)* |
+| ![Doodle Station](docs/screenshots/maps/station.jpg) **Doodle Station** *(port)* | ![Doodle Forest](docs/screenshots/maps/forest.jpg) **Doodle Forest** *(port)* | ![Doodle School](docs/screenshots/maps/school.jpg) **Doodle School** *(port)* |
+| ![Doodle Base](docs/screenshots/maps/military.jpg) **Doodle Base** *(port)* | | |
 
 Regenerate screenshots with `make screenshots` (*desktop renders, converted with macOS `sips`*).
 
-## 🚀 Run
+## Survival bosses
 
-Install standard **Godot 4.6.3**. Open `native/project.godot` and press **Run**, or use the `Makefile` from the repository root:
+| The Doodler | The Eraser | The Inkblot |
+| --- | --- | --- |
+| ![The Doodler](docs/screenshots/bosses/the-doodler.png) | ![The Eraser](docs/screenshots/bosses/the-eraser.png) | ![The Inkblot](docs/screenshots/bosses/the-inkblot.png) |
+| First appears at wave 5 | First appears at wave 10 | First appears at wave 15 |
+| 2,600 base HP · 2,500 base points | 3,400 base HP · 3,200 base points | 3,000 base HP · 3,600 base points |
+| Projectile throw and stomp | Charge and rub | Hop, ink spray, and summon |
 
-```sh
-make run
-```
-
-To display touch controls on desktop:
-
-```sh
-make touch
-```
-
-- **Offline** and **LAN** modes work out of the box with no extra server; **Online** mode requires the separate lobby server described below.
-- Run `make help` for all targets. Override executables on the command line with `GODOT_BIN`, `PYTHON`, `ADB`, `NODE`, or `NPM`.
+A boss appears every five waves, and the rotation starts over at wave 20. Difficulty adjusts boss health, and each later rotation raises it. Regenerate the images with `make capture-bosses` from a graphical desktop session.
 
 ## 🕹️ Controls
 
@@ -90,6 +85,100 @@ Touch controls appear automatically on mobile — hiding seamlessly while a cont
 - **Weapons & reload**: empty magazines reload automatically; tap the active weapon chip to reload early, or tap another chip to switch weapons.
 - **Custom layout**: open **Controls & settings → Customize touch layout** to drag, resize, and adjust opacity for every button (*saved locally on the device*).
 - **Touch & aiming / Controller options**: configure look/aim sensitivity, inverted vertical look, **gyroscope aiming** (*off*, *while aiming*, or *always* — works for mobile sensors and DualShock / DualSense controllers even with touch controls hidden), **controller vibration** (*rumble*), **controller LED light bar** (*DualShock / DualSense reactive ink colours, port addition*), auto-fire on target, hold-to-aim, a second left-side fire button, a dedicated reload button, and a fixed joystick.
+
+## 🎮 Offline play
+
+> **Port additions** *(not in the original game)*: seven extra maps with animated preview cards, the **SMG** and **bazooka**, **smoke grenades** (`H`) that blur anyone inside the cloud, a **woozy low-health view** (*toggleable in Settings*), **Easy / Normal / Hard / Insane** and wave-size choices for survival, a **graphics detail** setting, a **coloured-pencil shading** style (**Settings → Shading** switches back to the original hatching), **accessibility & visual comfort options** (**Settings → Accessibility**: **Paper brightness** defaulting to `95%` and going down to dark chalkboard mode, **Edge shadow** vignette defaulting to `5%`, paper themes, colorblind-safe inks, screen-shake/damage-flash sliders, high-contrast crosshair, and bold 3D outlines), and an **FPS counter**. *The revolver comes from the original source.*
+
+Choose **Play offline** from the main menu:
+
+- 🛡️ **Survival**: fight growing enemy waves and bosses, with saved checkpoints.
+- 🤖 **Free for all with bots**: choose `1–9` bots and **Easy**, **Normal**, or **Hard** difficulty. Bots fight you and each other. First to **20 kills** wins; otherwise the highest score wins after **10 minutes**. Respawns are automatic with 2 seconds of spawn protection, and pausing stops the match.
+
+Both modes work without Internet access or a server. *The bot mode is a port feature, not a claim that the original game provides the same AI mode.*
+
+## 📡 Local network (LAN)
+
+1. Connect all devices to the same **Wi-Fi network** or **hotspot**.
+2. On the host device, open **Local network · LAN → Host LAN game** (*the lobby displays available local IPv4 addresses*).
+3. On guest devices, enter the host's IP in **Join LAN game**. Default port: `TCP 8912` (*explicit `address:port` is also accepted*).
+4. The host selects the map and starts the match. Up to **10 players** can join, including late joiners, using the same **20-kill / 10-minute** rules as online matches.
+
+- **Built-in server**: runs inside the hosting game — *no Internet, account, or Python installation required*. Keep the host in the game; closing the room disconnects guests.
+- **Current notes**: guest Wi-Fi isolation or local firewalls can block connections. LAN rooms currently support human players only (*bots are offline-only*). LAN room discovery and host migration are not implemented.
+- **Testing**: headless tests exercise two actual Godot game processes through arena loading, remote avatars, damage, scoring, and respawning; *physical-device LAN play still needs verification*.
+
+## 🌐 Experimental online play
+
+Run the native lobby server with **Python 3.11+**:
+
+```sh
+make server-deps
+make server
+```
+
+- **Default bind**: `127.0.0.1:8911`. Set `DOODLE_BIND=0.0.0.0` to expose it to other devices on your network (*the built-in LAN menu does not need this server*).
+- **Client URLs** (in **Play online**):
+  - Same desktop: `ws://127.0.0.1:8911`
+  - Android emulator: `ws://10.0.2.2:8911`
+  - Phone on LAN: `ws://<server-lan-ip>:8911`
+- **Features & status**: public/private lobbies, room codes, quick play, 10-player rooms, late joining, 20-kill / 10-minute matches, respawning, and host migration. Server protocol tests pass; *a full match between Godot clients has not been verified*. There is no hosted matchmaking service or web-lobby interoperability. The server caps reported damage but trusts client hit reports and movement.
+
+### 🔗 How the original connects, and the planned native version
+
+The original game has no game server of its own. It uses the public **PeerJS** signalling service (`0.peerjs.com`) only to introduce players, then connects them directly over **WebRTC** data channels where the host player's device is the authority. Lobby codes are PeerJS IDs, and quick play checks sixteen public slots (`PUB0`–`PUB15`).
+
+The port plans the same approach: first a port-only mode with its own ID prefix, then a separate cross-play mode joining the original's web lobbies with only its maps and weapons. **Not implemented yet** — it requires bundling the official Godot WebRTC extension (`godotengine/webrtc-native`, MIT), which is waiting for approval.
+
+> **Known limitation** *(shared with the original)*: connections use public **STUN** servers only (Google and Cloudflare) with no **TURN** relay. Players behind strict NAT (*some mobile carriers or corporate Wi-Fi*) may fail to connect; switching one player to another network usually helps.
+
+## 🚀 Run
+
+Install standard **Godot 4.6.3**. Open `native/project.godot` and press **Run**, or use the `Makefile` from the repository root:
+
+```sh
+make run
+```
+
+To display touch controls on desktop:
+
+```sh
+make touch
+```
+
+- **Offline** and **LAN** modes work out of the box with no extra server; **Online** mode requires the separate lobby server described below.
+- Run `make help` for all targets. Override executables on the command line with `GODOT_BIN`, `PYTHON`, `ADB`, `NODE`, or `NPM`.
+
+## ✅ Verification
+
+```sh
+make check
+make test-server
+```
+
+- `make check` verifies reference hashes, imports the project, rejects engine/script errors, and runs headless gameplay, bot-match, menu-routing, native LAN protocol, and two-process LAN checks (*covering weapons, parries, grappling, multitouch, enemy hitboxes, boss projectiles, bot-vs-bot fire, melee, respawns, and kill limits*).
+- Run `make server-deps` before `make test-server` to install WebSocket lobby test dependencies.
+- Desktop and Android-emulator still frames of the menus, HUD, and touch layout have been captured and inspected. *Physical-device play, physical touch, and gameplay visual parity against the original remain unverified.* See [docs/VALIDATION.md](docs/VALIDATION.md).
+
+To capture the four menu screens in a graphical desktop session:
+
+```sh
+make capture-menus
+```
+
+### Record a main-menu background take
+
+Run `make record-replay` to open the desktop map picker. Choose a map, set the recording length from 10 to 120 seconds in five-second steps, and press `START` to begin the three-second countdown. The recording length starts at 30 seconds unless you set `REPLAY_SECONDS`. Each take is saved as a separate JSON file in `native/data/menu_replays/`.
+
+The `Game speed` selector sets how fast game time advances during the take, from 1× to 5× (1×, 1.5×, 2×, 2.5×, 3×, 4×, 5×). A 20-second take at 4× records 20 seconds of game time in about five real seconds and plays back at normal speed. The countdown runs at normal speed. Direct recordings use 1×.
+
+```sh
+make record-replay MAP=jungle TAKE=jungle-bridge REPLAY_SECONDS=20
+```
+
+Set `MAP` to skip the picker and start on that map. It accepts the same map keys as the map previews. Omit `TAKE` to generate a name from the map and time. Direct recordings accept any whole-second duration from 3 to 120 seconds. Closing the recorder window before it saves discards the take. To change the take used at launch, set `DEFAULT_TAKE` in `native/scripts/replay.gd` to the new JSON filename. If the default take cannot be loaded, the menu tries the saved personal replay, then a random bundled take, then the District camera glide.
+
+Screenshots are written to `builds/validation/` (*override with `DOODLE_CAPTURE_DIR`*).
 
 ## 🤖 Android
 
@@ -135,56 +224,6 @@ keyPassword=...
 
 Godot is not left to sign the release itself because it passes the keystore password through a shell: a password with shell characters (such as `$`, `!`, `|`, `\`, `"`, `` ` ``, `&`, `<`, `>`) makes its export fail with a shell syntax error or "Release Username and/or Password is invalid". The script needs Python 3 and the Android SDK build-tools (found through `ANDROID_HOME`, `ANDROID_SDK_ROOT` or `~/Library/Android/sdk`). Never commit keystores or passwords.
 
-## 🎮 Offline play
-
-> **Port additions** *(not in the original game)*: seven extra maps with animated preview cards, the **SMG** and **bazooka**, **smoke grenades** (`H`) that blur anyone inside the cloud, a **woozy low-health view** (*toggleable in Settings*), **Easy / Normal / Hard / Insane** and wave-size choices for survival, a **graphics detail** setting, a **coloured-pencil shading** style (**Settings → Shading** switches back to the original hatching), **accessibility & visual comfort options** (**Settings → Accessibility**: **Paper brightness** defaulting to `95%` and going down to dark chalkboard mode, **Edge shadow** vignette defaulting to `5%`, paper themes, colorblind-safe inks, screen-shake/damage-flash sliders, high-contrast crosshair, and bold 3D outlines), and an **FPS counter**. *The revolver comes from the original source.*
-
-Choose **Play offline** from the main menu:
-
-- 🛡️ **Survival**: fight growing enemy waves and bosses, with saved checkpoints.
-- 🤖 **Free for all with bots**: choose `1–9` bots and **Easy**, **Normal**, or **Hard** difficulty. Bots fight you and each other. First to **20 kills** wins; otherwise the highest score wins after **10 minutes**. Respawns are automatic with 2 seconds of spawn protection, and pausing stops the match.
-
-Both modes work without Internet access or a server. *The bot mode is a port feature, not a claim that the original game provides the same AI mode.*
-
-## 📡 Local network (LAN)
-
-1. Connect all devices to the same **Wi-Fi network** or **hotspot**.
-2. On the host device, open **Local network · LAN → Host LAN game** (*the lobby displays available local IPv4 addresses*).
-3. On guest devices, enter the host's IP in **Join LAN game**. Default port: `TCP 8912` (*explicit `address:port` is also accepted*).
-4. The host selects the map and starts the match. Up to **10 players** can join, including late joiners, using the same **20-kill / 10-minute** rules as online matches.
-
-- **Built-in server**: runs inside the hosting game — *no Internet, account, or Python installation required*. Keep the host in the game; closing the room disconnects guests.
-- **Current notes**: guest Wi-Fi isolation or local firewalls can block connections. LAN rooms currently support human players only (*bots are offline-only*). LAN room discovery and host migration are not implemented.
-- **Testing**: headless tests exercise two actual Godot game processes through arena loading, remote avatars, damage, scoring, and respawning; *physical-device LAN play still needs verification*.
-
-## 🙌 Credits
-
-**Credits** on the main menu contains original-game attribution, source provenance, music/effect credits, engine/font credits, full bundled notices, the font license, and Godot's license, along with links to the original game and reference repository.
-
-## 🌐 Experimental online play
-
-Run the native lobby server with **Python 3.11+**:
-
-```sh
-make server-deps
-make server
-```
-
-- **Default bind**: `127.0.0.1:8911`. Set `DOODLE_BIND=0.0.0.0` to expose it to other devices on your network (*the built-in LAN menu does not need this server*).
-- **Client URLs** (in **Play online**):
-  - Same desktop: `ws://127.0.0.1:8911`
-  - Android emulator: `ws://10.0.2.2:8911`
-  - Phone on LAN: `ws://<server-lan-ip>:8911`
-- **Features & status**: public/private lobbies, room codes, quick play, 10-player rooms, late joining, 20-kill / 10-minute matches, respawning, and host migration. Server protocol tests pass; *a full match between Godot clients has not been verified*. There is no hosted matchmaking service or web-lobby interoperability. The server caps reported damage but trusts client hit reports and movement.
-
-### 🔗 How the original connects, and the planned native version
-
-The original game has no game server of its own. It uses the public **PeerJS** signalling service (`0.peerjs.com`) only to introduce players, then connects them directly over **WebRTC** data channels where the host player's device is the authority. Lobby codes are PeerJS IDs, and quick play checks sixteen public slots (`PUB0`–`PUB15`).
-
-The port plans the same approach: first a port-only mode with its own ID prefix, then a separate cross-play mode joining the original's web lobbies with only its maps and weapons. **Not implemented yet** — it requires bundling the official Godot WebRTC extension (`godotengine/webrtc-native`, MIT), which is waiting for approval.
-
-> **Known limitation** *(shared with the original)*: connections use public **STUN** servers only (Google and Cloudflare) with no **TURN** relay. Players behind strict NAT (*some mobile carriers or corporate Wi-Fi*) may fail to connect; switching one player to another network usually helps.
-
 ## 🍎 iOS
 
 - **Bundle identifier**: `com.doodleshooter.port` (`iOS` preset).
@@ -221,43 +260,16 @@ The shared project in `native/` runs on desktop with mouse + keyboard or control
 
 The Mac that built it opens it directly. Only a Developer ID certificate plus Apple notarization (paid Apple Developer Program) removes the warning. The disk image has no Applications shortcut: drag the app to Applications, or run it from the image.
 
-## ✅ Verification
-
-```sh
-make check
-make test-server
-```
-
-- `make check` verifies reference hashes, imports the project, rejects engine/script errors, and runs headless gameplay, bot-match, menu-routing, native LAN protocol, and two-process LAN checks (*covering weapons, parries, grappling, multitouch, enemy hitboxes, boss projectiles, bot-vs-bot fire, melee, respawns, and kill limits*).
-- Run `make server-deps` before `make test-server` to install WebSocket lobby test dependencies.
-- Desktop and Android-emulator still frames of the menus, HUD, and touch layout have been captured and inspected. *Physical-device play, physical touch, and gameplay visual parity against the original remain unverified.* See [docs/VALIDATION.md](docs/VALIDATION.md).
-
-To capture the four menu screens in a graphical desktop session:
-
-```sh
-make capture-menus
-```
-
-### Record a main-menu background take
-
-Run `make record-replay` to open the desktop map picker. Choose a map, set the recording length from 10 to 120 seconds in five-second steps, and press `START` to begin the three-second countdown. The recording length starts at 30 seconds unless you set `REPLAY_SECONDS`. Each take is saved as a separate JSON file in `native/data/menu_replays/`.
-
-The `Game speed` selector sets how fast game time advances during the take, from 1× to 5× (1×, 1.5×, 2×, 2.5×, 3×, 4×, 5×). A 20-second take at 4× records 20 seconds of game time in about five real seconds and plays back at normal speed. The countdown runs at normal speed. Direct recordings use 1×.
-
-```sh
-make record-replay MAP=jungle TAKE=jungle-bridge REPLAY_SECONDS=20
-```
-
-Set `MAP` to skip the picker and start on that map. It accepts the same map keys as the map previews. Omit `TAKE` to generate a name from the map and time. Direct recordings accept any whole-second duration from 3 to 120 seconds. Closing the recorder window before it saves discards the take. To change the take used at launch, set `DEFAULT_TAKE` in `native/scripts/replay.gd` to the new JSON filename. If the default take cannot be loaded, the menu tries the saved personal replay, then a random bundled take, then the District camera glide.
-
-Screenshots are written to `builds/validation/` (*override with `DOODLE_CAPTURE_DIR`*).
-
 ## 🛠️ Tech stack
 
 - **Engine & language**: **Godot 4.6.3** (`GL Compatibility` renderer) & **GDScript**
 - **Targets**: **Android** (`ARM64` / `x86_64`), **iOS** (*deferred*), **Windows**, **Linux**, and **macOS**
 - **Online lobby server**: **Python 3.11+** (`websockets`)
 - **Asset conversion & audio rendering**: **Node.js**, local **Three.js** reference generators, `ffmpeg`, and `Makefile` scripts
+
+## 🙌 Credits
+
+**Credits** on the main menu contains original-game attribution, source provenance, music/effect credits, engine/font credits, full bundled notices, the font license, and Godot's license, along with links to the original game and reference repository.
 
 ## 📁 Reference and layout
 
