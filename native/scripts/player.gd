@@ -146,8 +146,9 @@ func switch_weapon(index: int) -> void:
 	for i in models.size():
 		models[i].visible = i == index
 
-func ray(distance: float, direction: Vector3 = Vector3.ZERO, skip: Array[RID] = [], grappling: bool = false) -> Dictionary:
-	var origin = camera.global_position
+func ray(distance: float, direction: Vector3 = Vector3.ZERO, skip: Array[RID] = [], grappling: bool = false, origin: Vector3 = Vector3.INF) -> Dictionary:
+	if not origin.is_finite():
+		origin = camera.global_position
 	var target = origin + (-camera.global_basis.z if direction == Vector3.ZERO else direction) * distance
 	var excluded: Array[RID] = [get_rid()]
 	excluded.append_array(skip)
@@ -326,9 +327,8 @@ func _physics_process(delta: float) -> void:
 				reserves[weapon_index] -= count
 	if Input.is_action_just_pressed("reload"):
 		reload()
-	if Input.is_action_pressed("fire") and fire_cd <= 0:
-		if weapon_index in [0, 3, 5] or Input.is_action_just_pressed("fire"):
-			fire()
+	if fire_cd <= 0 and (Input.is_action_just_pressed("fire") or (weapon_index in [0, 3, 5] and Input.is_action_pressed("fire"))):
+		fire()
 	if Input.is_action_just_pressed("slash"):
 		slash()
 	if Input.is_action_just_pressed("smoke") and smokes > 0:
@@ -344,13 +344,22 @@ func _physics_process(delta: float) -> void:
 			charging = false
 			grenades -= 1
 			game.throw_grenade(camera.global_position, -camera.global_basis.z * lerpf(10, 29, throw_charge) + Vector3.UP * lerpf(2.8, 7.0, throw_charge))
-			game.trajectory.clear()
+			game.clear_trajectory()
 	bob += delta * Vector2(velocity.x, velocity.z).length() * 1.4
 	recoil = move_toward(recoil, 0, delta * 0.5)
 	var key: String = weapon_names[weapon_index]
 	camera.fov = lerpf(camera.fov, float(weapons[key].fov) if aiming else (82.0 + clampf((velocity.length() - 7.0) / 16.0, 0, 1) * 8.0 + (3.0 if speed > 10.0 else 0.0)), 1.0 - exp(-delta * 12.0))
 	var base = ReferenceAssets.vector(weapons[key].aim_position if aiming else weapons[key].position)
+	if aiming and weapon_index == 1:
+		# Keep the aiming dot visible above the shotgun barrel.
+		base.y -= 0.08
 	var offset = Vector3(sin(bob) * 0.003, absf(cos(bob)) * 0.003, recoil)
+	if aiming and weapon_index == 5:
+		# The inherited optic sits 0.12 units above the model root, scaled by 0.82.
+		base.y = -0.12 * models[5].scale.y
+		base.z -= 0.14
+		offset.x = 0.0
+		offset.y = 0.0
 	var pose = Vector3.ZERO
 	if weapon_index == 3:
 		pose = Vector3(1.4, 0.3, 1.24) if is_blocking() else Vector3(0.75, 0.15, -0.35)
@@ -415,6 +424,11 @@ func _physics_process(delta: float) -> void:
 	var sway = sin(Time.get_ticks_msec() * 0.0017) * 0.07 * game.feel_dizzy
 	camera.rotation.z = lerpf(camera.rotation.z, -control.x * 0.022 - (0.08 if slide_time > 0 else 0.0) + sway, delta * 9)
 
+	if not charging:
+		if weapon_index == 6 and aiming:
+			game.preview_rocket(parts[6].muzzle.global_position, -camera.global_basis.z, delta)
+		elif not game.trajectory.is_empty() or game.rocket_impact.is_finite():
+			game.clear_trajectory()
 
 func reload() -> void:
 	if weapon_index == 3 or reload_time > 0 or cycle_time > 0 or reserves[weapon_index] <= 0:
@@ -453,7 +467,17 @@ func fire() -> void:
 	cycle_time = 0.85 if weapon_index == 2 else (0.45 if weapon_index == 1 else 0.0)
 	# Aim with the view as it was when the trigger was pulled; the original applies recoil after the shot.
 	var aim: Basis = camera.global_basis
-	camera.rotation.x += [0.009, 0.05, 0.055, 0.0, 0.038, 0.007, 0.07][weapon_index] * 0.55
+	var shot_origin := camera.global_position
+	var shot_direction := -aim.z
+	var scoped := aiming and weapon_index == 2
+	if scoped or (aiming and weapon_index == 5):
+		var reticle_center := get_viewport().get_visible_rect().get_center()
+		shot_origin = camera.project_ray_origin(reticle_center)
+		shot_direction = camera.project_ray_normal(reticle_center)
+	var rocket_origin: Vector3 = parts[6].muzzle.global_position if weapon_index == 6 else Vector3.ZERO
+	# Keep the scoped crosshair on the impact as the rifle cycles.
+	if not scoped:
+		camera.rotation.x += [0.009, 0.05, 0.055, 0.0, 0.038, 0.007, 0.07][weapon_index] * 0.55
 	fire_cd = maxf(float(config.interval), 0.85 if weapon_index == 2 else 0.0)
 	recoil = 0.045 if weapon_index in [0, 5] else 0.09
 	_trigger_muzzle_fx(config)
@@ -463,14 +487,17 @@ func fire() -> void:
 	if weapon_index == 6:
 		# The rocket is a friendly projectile that explodes on the first thing it touches.
 		var damage := float(config.damage) + (50.0 if survival else 0.0)
-		game.fire_projectile(parts[6].muzzle.global_position, -aim.z, 46.0, damage, true, 5.0)
+		game.fire_projectile(rocket_origin, -aim.z, game.ROCKET_SPEED, damage, true, 5.0)
 		return
 	var remote_hits: Dictionary = {}
 	for i in int(config.pellets):
-		var spread: float = config.ads_spread if aiming else config.spread
-		var direction = (-aim.z + aim.x * randf_range(-spread, spread) + aim.y * randf_range(-spread, spread)).normalized()
-		var hit = ray(300, direction)
-		var end = camera.global_position + direction * 90.0
+		var spread: float = config.spread
+		if aiming:
+			# Port addition: a scoped sniper shot follows the center of the reticle.
+			spread = 0.0 if scoped else config.ads_spread
+		var direction = (shot_direction + aim.x * randf_range(-spread, spread) + aim.y * randf_range(-spread, spread)).normalized()
+		var hit = ray(300, direction, [], false, shot_origin)
+		var end = shot_origin + direction * 90.0
 		if not hit.is_empty():
 			end = hit.position
 			if hit.collider.has_method("take_damage"):
@@ -495,7 +522,8 @@ func fire() -> void:
 			else:
 				game.level.hit_prop(hit.collider, float(config.damage))
 				game.burst(hit.position, 0, 4)
-		game.tracer(parts[weapon_index].muzzle.global_position if models[weapon_index].visible else camera.global_position - camera.global_basis.y * 0.12, end, 3)
+		if not scoped:
+			game.tracer(parts[weapon_index].muzzle.global_position, end, 3)
 		if game.network.in_match and i == int(config.pellets) - 1:
 			game.network.send_packet({"type": "shot", "weapon": weapon_index, "end": [end.x, end.y, end.z]})
 	for entry in remote_hits.values():

@@ -130,6 +130,11 @@ var starting = false
 var save_path = "user://progress.cfg"
 var particles: DoodleParticles
 var shake = 0.0
+const ROCKET_SPEED = 46.0
+const ROCKET_GRAVITY = 10.0
+const PROJECTILE_LIFETIME = 5.0
+const FRIENDLY_PROJECTILE_MASK = 1 | 4
+var rocket_impact := Vector3.INF
 var trajectory: Array[Vector3] = []
 var trajectory_nodes: Array[MeshInstance3D] = []
 var scope: ColorRect
@@ -505,6 +510,7 @@ func _clear_menu(title: String, subtitle: String, centered: bool = false) -> voi
 	menu.visible = true
 	_fit_menu.call_deferred()
 	hud.visible = false
+	clear_trajectory()
 	center_text.visible = false
 	if scope != null:
 		scope.visible = false
@@ -1697,6 +1703,7 @@ func _clear_world() -> void:
 	for dot in trajectory_nodes:
 		dot.free()
 	trajectory_nodes.clear()
+	clear_trajectory()
 	for cloud in smokes:
 		cloud.node.free()
 	smokes.clear()
@@ -1983,6 +1990,8 @@ func _process(delta: float) -> void:
 	if not replay_recorder and _active_game_speed == 1.0:
 		replay.record_step(delta, player, enemies, bot_match.bots, remote_players)
 	update_feel(delta)
+	if not player.alive and (not trajectory.is_empty() or rocket_impact.is_finite()):
+		clear_trajectory()
 	if network.in_match:
 		update_online(delta)
 		return
@@ -2035,8 +2044,6 @@ func _process(delta: float) -> void:
 				lob_smoke(enemy.global_position + Vector3.UP * 1.5 * enemy.model_scale)
 				enemy_smoke = randf_range(24, 36) if difficulty == 2 else randf_range(14, 22)
 				break
-	for dot in trajectory_nodes:
-		dot.visible = player.charging
 	_update_effects(delta)
 
 func spawn_enemy(kind: String) -> DoodleEnemy:
@@ -2153,7 +2160,7 @@ func tracer(from: Vector3, to: Vector3, ink: int = 0) -> void:
 func fire_projectile(from: Vector3, direction: Vector3, speed: float, damage: float, reflected: bool = false, blast: float = 0.0) -> void:
 	var node = make_line(0 if reflected else 1, 0.04)
 	line_between(node, from, from + direction * 0.5)
-	projectiles.append({"node": node, "position": from, "velocity": direction * speed, "damage": damage, "life": 5.0, "reflected": reflected, "blast": blast})
+	projectiles.append({"node": node, "position": from, "velocity": direction * speed, "damage": damage, "life": PROJECTILE_LIFETIME, "reflected": reflected, "blast": blast})
 
 # A smoke cloud hides the player from any enemy whose line of sight crosses it.
 func smoke_blocks(from: Vector3, to: Vector3) -> bool:
@@ -2216,6 +2223,7 @@ func update_feel(delta: float) -> void:
 	feel_overlay.visible = feel_blur > 0.01 or feel_dizzy > 0.01 or feel_haze > 0.01
 	feel_overlay.material.set_shader_parameter("blur", feel_blur)
 	feel_overlay.material.set_shader_parameter("dizzy", feel_dizzy)
+	feel_overlay.material.set_shader_parameter("scoped", player.weapon_index == 2 and player.aiming)
 	feel_overlay.material.set_shader_parameter("haze", feel_haze)
 
 func throw_grenade(from: Vector3, velocity: Vector3, mine: bool = true, smoke: bool = false) -> void:
@@ -2372,10 +2380,10 @@ func _physics_process(delta: float) -> void:
 	for projectile in projectiles:
 		projectile.life -= delta
 		if projectile.blast > 0:
-			projectile.velocity.y -= delta * 10
+			projectile.velocity.y -= delta * ROCKET_GRAVITY
 		var from: Vector3 = projectile.position
 		var to: Vector3 = from + projectile.velocity * delta
-		var query = PhysicsRayQueryParameters3D.create(from, to, 1 | (4 if projectile.reflected else 2))
+		var query = PhysicsRayQueryParameters3D.create(from, to, FRIENDLY_PROJECTILE_MASK if projectile.reflected else (1 | 2))
 		query.collide_with_areas = true
 		var hit = get_world_3d().direct_space_state.intersect_ray(query)
 		if not hit.is_empty():
@@ -2958,6 +2966,16 @@ func run_smoke() -> void:
 	lob_smoke(player.global_position + Vector3(14, 1.5, 0))
 	assert(grenades.size() == 2 and grenades[-1].smoke and not grenades[-1].mine and grenades[-1].node.linear_velocity.y > 0, "An enemy smoke grenade must be thrown on an arc")
 	grenades.pop_back().node.free()
+	var preview_start := Vector3(0, 80, 0)
+	var floor_query := PhysicsRayQueryParameters3D.create(preview_start, preview_start + Vector3.DOWN * 100.0, FRIENDLY_PROJECTILE_MASK)
+	floor_query.collide_with_areas = true
+	var expected_impact := get_world_3d().direct_space_state.intersect_ray(floor_query)
+	assert(not expected_impact.is_empty(), "The preview test needs a world collision below the launch point")
+	preview_rocket(preview_start, Vector3.DOWN, 1.0 / Engine.physics_ticks_per_second)
+	assert(rocket_impact.is_equal_approx(expected_impact.position), "The rocket preview must stop at the first collision")
+	assert(not trajectory.is_empty(), "The rocket preview must draw intermediate dots")
+	clear_trajectory()
+	assert(trajectory.is_empty() and not rocket_impact.is_finite() and trajectory_nodes.all(func(dot): return not dot.visible), "Clearing the preview must hide the dots and impact marker")
 	player.switch_weapon(6)
 	player.fire_cd = 0
 	player.fire()
@@ -3002,7 +3020,7 @@ func run_smoke() -> void:
 		assert(not e.model.find_children("*", "Area3D", true, false).is_empty(), "Every enemy model needs damage hitboxes")
 	var target = spawn_enemy("grunt")
 	target.set_physics_process(false)
-	target.position = Vector3(0, 80, -8)
+	target.position = Vector3(0, 80, -48)
 	target.model.scale = Vector3.ONE * target.model_scale
 	player.set_physics_process(false)
 	var saved_position = player.position
@@ -3010,7 +3028,7 @@ func run_smoke() -> void:
 	for i in 2:
 		await get_tree().physics_frame
 	var head = target.model.find_child("hit_head", true, false).get_child(0)
-	var head_hit = player.ray(20, (head.global_position - player.camera.global_position).normalized())
+	var head_hit = player.ray(60, (head.global_position - player.camera.global_position).normalized())
 	assert(not head_hit.is_empty() and head_hit.collider == head, "Physics raycasts must resolve the animated head hitbox")
 	var previous_hp = target.hp
 	head_hit.collider.take_damage(1, head_hit.position)
@@ -3019,9 +3037,18 @@ func run_smoke() -> void:
 	player.switch_weapon(2)
 	player.aiming = true
 	player.camera.look_at(head.global_position)
+	# Camera projection offsets must move the shot with the rendered crosshair.
+	player.camera.h_offset = 0.65
+	target.global_position += player.camera.global_basis.x * player.camera.h_offset
+	await get_tree().physics_frame
+	assert(player.camera.unproject_position(head.global_position).distance_to(get_viewport().get_visible_rect().get_center()) < 1.0, "The head must appear at the scope intersection")
+	update_feel(0.0)
+	assert(feel_overlay.material.get_shader_parameter("scoped"), "Scoped view must suppress screen-space distortion")
 	player.fire_cd = 0.0
 	player.fire()
-	assert(is_equal_approx(target.hp, 400.0), "A Survival sniper headshot must deal 600 damage")
+	assert(is_equal_approx(target.hp, 400.0), "A Survival sniper shot through the scope intersection must deal 600 headshot damage")
+	assert(player.camera.unproject_position(head.global_position).distance_to(get_viewport().get_visible_rect().get_center()) < 1.0, "Scoped firing must keep the shot under the crosshair after recoil")
+	player.camera.h_offset = 0.0
 	player.switch_weapon(1)
 	var shotgun: Dictionary = player.weapons.shotgun
 	var saved_spread: float = shotgun.ads_spread
@@ -3361,6 +3388,7 @@ func blood_pool(at: Vector3, radius: float, ink: int) -> void:
 	effects.append({"node": node, "life": 24.0})
 
 func preview_grenade(from: Vector3, velocity: Vector3) -> void:
+	rocket_impact = Vector3.INF
 	trajectory.clear()
 	var at = from
 	var speed = velocity
@@ -3374,11 +3402,47 @@ func preview_grenade(from: Vector3, velocity: Vector3) -> void:
 			speed = speed.bounce(hit.normal) * 0.55
 		at = next
 		trajectory.append(at)
+	_draw_trajectory()
+
+func preview_rocket(from: Vector3, direction: Vector3, step: float) -> void:
+	rocket_impact = Vector3.INF
+	trajectory.clear()
+	var at := from
+	var speed := direction * ROCKET_SPEED
+	var sample_ticks := maxi(1, roundi(0.05 / step))
+	var query := PhysicsRayQueryParameters3D.new()
+	query.collision_mask = FRIENDLY_PROJECTILE_MASK
+	query.collide_with_areas = true
+	for tick in ceili(PROJECTILE_LIFETIME / step):
+		speed.y -= ROCKET_GRAVITY * step
+		query.from = at
+		query.to = at + speed * step
+		var hit := get_world_3d().direct_space_state.intersect_ray(query)
+		if not hit.is_empty():
+			rocket_impact = hit.position
+			break
+		at = query.to
+		if (tick + 1) % sample_ticks == 0:
+			trajectory.append(at)
+	for dot in trajectory_nodes:
+		if dot.visible:
+			dot.hide()
+
+func _draw_trajectory() -> void:
+	for i in trajectory.size():
 		if trajectory_nodes.size() <= i:
-			var dot = make_line(3, 0.045)
-			trajectory_nodes.append(dot)
+			trajectory_nodes.append(make_line(3, 0.045))
+		var at := trajectory[i]
 		line_between(trajectory_nodes[i], at, at + Vector3.UP * 0.08)
 		trajectory_nodes[i].visible = true
+	for i in range(trajectory.size(), trajectory_nodes.size()):
+		trajectory_nodes[i].hide()
+
+func clear_trajectory() -> void:
+	rocket_impact = Vector3.INF
+	trajectory.clear()
+	for dot in trajectory_nodes:
+		dot.hide()
 
 func run_capture() -> void:
 	if "--mexico" in OS.get_cmdline_user_args():
@@ -3798,8 +3862,6 @@ func update_online(delta: float) -> void:
 			_clear_menu(tr("You got erased"), tr("Rejoin the fight with a two-second shield"))
 			_button("RESPAWN", func(): network.send_packet({"type": "respawn"}))
 			_button("LEAVE MATCH", show_main_menu)
-	for dot in trajectory_nodes:
-		dot.visible = player.charging
 	_update_effects(delta)
 
 func reset_arena_player(index: int) -> void:
@@ -3820,7 +3882,7 @@ func reset_arena_player(index: int) -> void:
 	player.katana_charge = 0
 	player.last_hurt = 0
 	player.pad_sprint = false
-	trajectory.clear()
+	clear_trajectory()
 
 func show_offline_menu() -> void:
 	_clear_menu(tr("Play offline"), tr("No Internet connection or server needed"), true)

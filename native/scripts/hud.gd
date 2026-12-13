@@ -202,6 +202,21 @@ func _draw_crosshair(player: DoodlePlayer, center: Vector2) -> void:
 		for seg in arms:
 			draw_line(center + seg[0], center + seg[1], tone, line_w, true)
 		draw_circle(center, 1.8 * scale_mul, tone)
+	if player.aiming and player.weapon_index == 1:
+		var camera := player.camera
+		var camera_view := camera.get_camera_transform()
+		# Pellet spread is sampled on both axes. The corners give the largest radius.
+		var spread: float = player.weapons.shotgun.ads_spread
+		var spread_edge := camera_view.origin - camera_view.basis.z + (camera_view.basis.x + camera_view.basis.y) * spread
+		var radius := center.distance_to(camera.unproject_position(spread_edge))
+		if radius >= 1.0:
+			draw_arc(center, radius, 0.0, TAU, 64, halo, 2.5, true)
+			draw_arc(center, radius, 0.0, TAU, 64, red_tone, 1.0, true)
+	if player.aiming and player.weapon_index in [1, 5]:
+		draw_circle(center, 3.5 * scale_mul, halo, true, -1.0, true)
+		draw_circle(center, 2.0 * scale_mul, red_tone, true, -1.0, true)
+	if player.aiming and player.weapon_index == 6 and not player.charging:
+		_draw_rocket_guide(player, red_tone, halo)
 	if game.hit_marker > 0:
 		var fade = clampf(game.hit_marker * 4.0, 0, 1)
 		var reach = (13.0 + 6.0 * fade) * scale_mul
@@ -215,3 +230,28 @@ func _draw_crosshair(player: DoodlePlayer, center: Vector2) -> void:
 		var tone = red_tone if player.stamina < 0.2 else ink_tone
 		draw_rect(Rect2(center + Vector2(-32, 26), Vector2(64 * clampf(player.stamina, 0, 1), 5)), Color(tone, 0.8))
 		draw_rect(Rect2(center + Vector2(-32, 26), Vector2(64, 5)), Color(tone, 0.8), false, 1.5)
+
+func _draw_rocket_guide(player: DoodlePlayer, tone: Color, halo: Color) -> void:
+	var impact: Vector3 = game.rocket_impact
+	var viewport_bounds := Rect2(Vector2.ZERO, size)
+	var marker := Vector2.INF
+	if impact.is_finite() and not player.camera.is_position_behind(impact):
+		marker = player.camera.unproject_position(impact)
+	var previous_dot := Vector2.INF
+	for sample: Vector3 in game.trajectory:
+		if player.camera.is_position_behind(sample):
+			continue
+		var dot := player.camera.unproject_position(sample)
+		if not viewport_bounds.has_point(dot) or dot.distance_squared_to(marker) < 169.0 or dot.distance_squared_to(previous_dot) < 49.0:
+			continue
+		draw_circle(dot, 3.5, halo, true, -1.0, true)
+		draw_circle(dot, 2.0, tone, true, -1.0, true)
+		previous_dot = dot
+	if not marker.is_finite() or not viewport_bounds.has_point(marker):
+		return
+	draw_arc(marker, 9.0, 0.0, TAU, 32, halo, 5.5, true)
+	draw_arc(marker, 9.0, 0.0, TAU, 32, tone, 2.5, true)
+	var distance := tr("%d m") % roundi(player.camera.global_position.distance_to(impact))
+	var label_at := marker + Vector2(14.0, 5.0)
+	draw_string_outline(font, label_at, distance, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, 4, halo)
+	write(label_at, distance, 18, tone)
