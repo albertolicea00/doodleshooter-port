@@ -35,9 +35,21 @@ All port UI and project documentation are in English. Original-game attribution 
 | | | |
 | --- | --- | --- |
 | ![Doodle District](docs/screenshots/maps/district.jpg) **Doodle District** *(original)* | ![Doodle Jungle](docs/screenshots/maps/jungle.jpg) **Doodle Jungle** *(original)* | ![Doodle Mexico](docs/screenshots/maps/mexico.jpg) **Doodle Mexico** *(original)* |
+| 116 × 116 · 8 meshes · 520 colliders | 208 × 208 · 970 meshes · 667 colliders | 134 × 134 · 347 meshes · 324 colliders |
+| 9 draw calls · 1.98 ms/frame | 945 draw calls · 3.30 ms/frame | 294 draw calls · 2.89 ms/frame |
 | ![Doodle Castle](docs/screenshots/maps/castle.jpg) **Doodle Castle** *(port)* | ![Doodle Harbor](docs/screenshots/maps/harbor.jpg) **Doodle Harbor** *(port)* | ![Doodle Pyramid](docs/screenshots/maps/pyramid.jpg) **Doodle Pyramid** *(port)* |
+| 100 × 100 · 25 meshes · 201 colliders | 104 × 104 · 24 meshes · 174 colliders | 108 × 108 · 18 meshes · 230 colliders |
+| 24 draw calls · 1.64 ms/frame | 25 draw calls · 1.67 ms/frame | 19 draw calls · 1.71 ms/frame |
 | ![Doodle Station](docs/screenshots/maps/station.jpg) **Doodle Station** *(port)* | ![Doodle Forest](docs/screenshots/maps/forest.jpg) **Doodle Forest** *(port)* | ![Doodle School](docs/screenshots/maps/school.jpg) **Doodle School** *(port)* |
+| 104 × 104 · 24 meshes · 245 colliders | 108 × 108 · 19 meshes · 208 colliders | 104 × 104 · 28 meshes · 193 colliders |
+| 25 draw calls · 1.87 ms/frame | 20 draw calls · 1.91 ms/frame | 27 draw calls · 1.73 ms/frame |
 | ![Doodle Base](docs/screenshots/maps/military.jpg) **Doodle Base** *(port)* | | |
+| 108 × 108 · 18 meshes · 256 colliders |  |  |
+| 19 draw calls · 1.90 ms/frame |  |  |
+
+Dimensions are the ground footprint in world units. Mesh counts refer to Godot mesh instances. One mesh can batch several props. Collider counts include grappling targets.
+
+Performance figures are medians from 180 frames after a 60-frame warmup, using the scenic screenshot camera and static Survival map geometry. Measurements were taken at 1280 × 720 on an Apple M4 with macOS 26.5.1 and Godot 4.6.3 Compatibility, with VSync disabled. Run `make benchmark-maps` from a graphical desktop session to measure on your hardware.
 
 Regenerate screenshots with `make screenshots` (*desktop renders, converted with macOS `sips`*).
 

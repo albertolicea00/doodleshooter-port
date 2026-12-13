@@ -24,7 +24,7 @@ REPLAY_SECONDS ?= 30
 
 .PHONY: ipa dmg help import run touch check build android android-release ios windows linux macos \
 	version bump-patch bump-minor bump-major \
-	install-android server-deps server test-server capture-menus capture-bosses capture-enemies record-replay maps map-previews screenshots \
+	install-android server-deps server test-server capture-menus capture-bosses capture-enemies record-replay maps map-previews screenshots benchmark-maps \
 	assets-reference audio-deps assets-audio controller-motion clean
 
 help:
@@ -57,6 +57,7 @@ help:
 	  'make maps             Regenerate the port maps' \
 	  'make map-previews     Render the animated map previews' \
 	  'make screenshots      Render the README map screenshots (macOS sips)' \
+	  'make benchmark-maps   Measure map render workload and frame time' \
 	  'make assets-reference Regenerate maps and models' \
 	  'make audio-deps       Install the audio extraction dependencies' \
 	  'make assets-audio     Regenerate the audio assets' \
@@ -162,6 +163,9 @@ screenshots: import
 	  sips -s format jpeg -s formatOptions 82 "docs/screenshots/maps/$$map.png" --out "docs/screenshots/maps/$$map.jpg" >/dev/null; \
 	  rm -f "docs/screenshots/maps/$$map.png"; \
 	done
+
+benchmark-maps: import
+	"$(GODOT_BIN)" --path "$(PROJECT)" --rendering-method gl_compatibility --script "$(CURDIR)/tools/benchmark-maps.gd"
 
 capture-menus: import
 	"$(GODOT_BIN)" --path "$(PROJECT)" --script "$(CURDIR)/tools/capture-menus.gd"
