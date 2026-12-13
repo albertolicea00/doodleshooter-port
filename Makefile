@@ -53,7 +53,7 @@ help:
 	  'make capture-menus    Save screenshots of the desktop menus' \
 	  'make capture-bosses   Render the README Survival boss showcase' \
 	  'make capture-enemies  Render the README Survival enemy portraits' \
-	  'make capture-weapons  Render the README weapon portraits' \
+	  'make capture-weapons  Render the README weapon wheel' \
 	  'make record-replay    Choose a map and record a menu background take' \
 	  'make maps             Regenerate the port maps' \
 	  'make map-previews     Render the animated map previews' \
@@ -178,7 +178,7 @@ capture-enemies: import
 	"$(GODOT_BIN)" --path "$(PROJECT)" --rendering-method gl_compatibility --script "$(CURDIR)/tools/capture-bosses.gd" -- --enemies
 
 capture-weapons: import
-	"$(GODOT_BIN)" --path "$(PROJECT)" --rendering-method gl_compatibility --script "$(CURDIR)/tools/capture-bosses.gd" -- --weapons
+	"$(GODOT_BIN)" --path "$(PROJECT)" --rendering-method gl_compatibility --script "$(CURDIR)/tools/capture-weapon-wheel.gd"
 
 assets-reference:
 	"$(NODE)" --experimental-vm-modules tools/extract-reference.mjs

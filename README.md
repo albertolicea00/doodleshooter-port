@@ -125,23 +125,38 @@ Regenerate the portraits with `make capture-bosses` from a graphical desktop ses
 
 ## 🔫 Weapons
 
-Switch with `1`–`7`, the mouse wheel, or the controller (see [Controls](#-controls)). The rifle, shotgun, sniper, katana, and grenade come from the original loadout. The revolver is defined in the original source but was not in its loadout. The SMG, bazooka, and smoke grenade are **port additions** (*not* part of the original).
+<table>
+  <tr>
+    <td width="28%" align="center"><img src="docs/screenshots/weapons/weapon-wheel.png" alt="Weapon wheel" /><br /><sub>Weapon wheel <i>(port addition)</i></sub></td>
+    <td valign="middle">
 
-| Key | Weapon | Origin | Damage | Magazine / reserve | Notes |
-| :---: | --- | --- | ---: | :---: | --- |
-| `1` | **Rifle** | Original | 24 | 35 / 175 | Automatic; accurate when aiming |
-| `2` | **Shotgun** | Original | 19 × 10 pellets | 6 / 36 | Pump action, shell-by-shell reload |
-| `3` | **Sniper** | Original | 150 | 5 / 25 | Bolt action with scope |
-| `4` | **Katana** | Original | 75 | — | Slash combos, block, perfect parry, charged execution |
-| `5` | **Revolver** | Original source *(added to loadout)* | 62 | 6 / 36 | Cylinder reload |
-| `6` | **SMG** | *Port addition* | 15 | 30 / 210 | Fast automatic fire with iron sights |
-| `7` | **Bazooka** | *Port addition* | 160 | 1 / 6 | Rocket with a 5 m blast and an aiming guide |
-| `G` | **Grenade** | Original | Radial | — | Hold to throw further; trajectory preview |
-| `H` | **Smoke grenade** | *Port addition* | — | — | Cloud blocks enemy line of sight and blurs the view |
+Switch with `1`–`7`, the mouse wheel, or the controller (see [Controls](#-controls)). The rifle, shotgun, sniper, katana, and grenade come from the original loadout. The revolver is defined in the original source but was not in its loadout. The SMG, bazooka, and smoke grenade are **port additions** (*not* part of the original).
 
 Damage is the base per-hit value. Survival raises the sniper to 200 (600 on a headshot), the shotgun to 24 per pellet up close, and the bazooka to 210. Bot and network matches use their own balance. See [docs/PARITY.md](docs/PARITY.md) for details.
 
+</td>
+  </tr>
+</table>
+
+| Key | Weapon | Origin | Damage | Ammo | Notes |
+| :---: | --- | --- | ---: | :---: | --- |
+| `1` | **Rifle** | Original | 24 | 35 / 175 | Automatic; accurate when aiming |
+| `2` | **Shotgun** | Original | 19 × 10 | 6 / 36 | Pump action, shell-by-shell reload |
+| `3` | **Sniper** | Original | 150 | 5 / 25 | Bolt action with scope |
+| `4` | **Katana** | Original | 75 | ∞ | Combos, block, parry, execution |
+| `5` | **Revolver** | Original | 62 | 6 / 36 | Cylinder reload |
+| `6` | **SMG** | Port | 15 | 30 / 210 | Fast automatic fire, iron sights |
+| `7` | **Bazooka** | Port | 160 | 1 / 6 | Rocket with a 5 m blast |
+| `G` | **Grenade** | Original | Radial | — | Hold to throw further |
+| `H` | **Smoke grenade** | Port | — | — | Blocks enemy line of sight |
+
+
 ## 🕹️ Controls
+
+<p align="center">
+  <img src="docs/screenshots/touch-layout-editor.png" alt="Touch layout editor" width="720" /><br />
+  <sub>Touch layout editor <i>(port addition)</i></sub>
+</p>
 
 ### ⌨️ Mouse + keyboard & 🎮 Controller
 

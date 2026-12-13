@@ -3,7 +3,7 @@ extends SceneTree
 # Renders the port-only radial weapon wheel with a full starting loadout for the README.
 
 const OUTPUT = "res://../docs/screenshots/weapons/weapon-wheel.png"
-const SIZE = Vector2i(460, 460)
+const SIZE = Vector2i(480, 480)
 
 func _initialize() -> void:
 	capture.call_deferred()
