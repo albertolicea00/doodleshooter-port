@@ -26,8 +26,10 @@ var weapons: Dictionary
 # Katana keeps slot 3; the revolver (in the original source but not its loadout) and the SMG (port addition) follow.
 var weapon_names = ["rifle", "shotgun", "sniper", "katana", "revolver", "smg", "bazooka"]
 var weapon_index = 0
-var magazines = [35, 6, 5, 0, 6, 30, 1]
-var reserves = [175, 36, 25, 0, 36, 180, 6]
+const STARTING_MAGAZINES = [35, 6, 5, 0, 6, 30, 1]
+const STARTING_RESERVES = [175, 36, 25, 0, 36, 210, 6]
+var magazines = STARTING_MAGAZINES.duplicate()
+var reserves = STARTING_RESERVES.duplicate()
 var fire_cd = 0.0
 var flash_time = 0.0
 var reload_time = 0.0

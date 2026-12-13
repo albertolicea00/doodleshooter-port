@@ -3869,8 +3869,8 @@ func reset_arena_player(index: int) -> void:
 	player.hp = 120
 	player.alive = true
 	player.grenades = 3
-	player.magazines = [35, 6, 5, 0, 6, 30, 1]
-	player.reserves = [175, 36, 25, 0, 36, 180, 6]
+	player.magazines = DoodlePlayer.STARTING_MAGAZINES.duplicate()
+	player.reserves = DoodlePlayer.STARTING_RESERVES.duplicate()
 	player.smokes = 2
 	player.reload_time = 0
 	player.cycle_time = 0
