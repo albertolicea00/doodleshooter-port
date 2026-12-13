@@ -357,9 +357,7 @@ func _physics_process(delta: float) -> void:
 		base.y -= 0.08
 	var offset = Vector3(sin(bob) * 0.003, absf(cos(bob)) * 0.003, recoil)
 	if aiming and weapon_index == 5:
-		# The inherited optic sits 0.12 units above the model root, scaled by 0.82.
-		base.y = -0.12 * models[5].scale.y
-		base.z -= 0.14
+		# Keep the iron sight centered while the weapon kicks back.
 		offset.x = 0.0
 		offset.y = 0.0
 	var pose = Vector3.ZERO

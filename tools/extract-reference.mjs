@@ -77,13 +77,31 @@ for (const key of ['Rifle', 'Shotgun', 'Sniper', 'Katana', 'Revolver']) {
   for (const [part, name] of [['muzzle', 'muzzle'], ['magMesh', 'mag'], ['foreEnd', 'fore_end'], ['boltH', 'bolt'], ['handL', 'hand_left'], ['cylGroup', 'cylinder']]) if (w[part]) w[part].name = name;
   weapons[key.toLowerCase()] = { model: nodeData(w.root), position: w.basePos.toArray(), aim_position: w.aimPos.toArray(), damage: w.damage ?? 80, magazine: w.magSize ?? 0, reserve: w.reserve ?? 0, interval: w.interval ?? 0.4, reload: w.reloadDur ?? 0, pellets: w.pellets ?? 1, spread: w.spread ?? 0, ads_spread: w.adsSpread ?? 0, fov: w.adsFov ?? 65 };
 }
-// Port addition, not in the original: a short fast-firing variant built from the rifle model.
-weapons.smg = { ...structuredClone(weapons.rifle), damage: 15, magazine: 30, reserve: 180, interval: 1 / 15, reload: 1.2, spread: 0.03, ads_spread: 0.012, fov: 62 };
-weapons.smg.model.scale = [0.82, 0.82, 0.66];
-weapons.smg.position = [0.2, -0.17, -0.5];
-weapons.smg.aim_position = [0, -0.0453, -0.42];
-// Port addition, not in the original: a rocket launcher. A round tube with a
-// flared muzzle and exhaust, a red warhead showing at the front, grips and a sight.
+// Port addition: a compact SMG with iron sights built from the rifle model.
+weapons.smg = { ...structuredClone(weapons.rifle), damage: 15, magazine: 30, reserve: 210, interval: 1 / 15, reload: 1.2, spread: 0.03, ads_spread: 0.012, fov: 62 };
+const smg = weapons.smg;
+const sightHeight = 0.1;
+smg.model.scale = [0.82, 0.82, 0.66];
+smg.position = [0.2, -0.17, -0.5];
+smg.aim_position = [0, -(sightHeight * smg.model.scale[1]), -0.56];
+// Remove the rifle's optic frame, base, and floating red dot from the SMG.
+smg.model.children = smg.model.children.filter(({ position: [x, y, z] }) => !(x === 0 && z === -0.05 && y > 0.06));
+const ironSight = new THREE.Group();
+ironSight.name = 'iron_sights';
+function sightBlock(name, width, bottom, top, depth, x, z) {
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(width, top - bottom, depth), render.makeInkMaterial({ ink: 0, fill: true }));
+  mesh.name = name;
+  mesh.position.set(x, (bottom + top) / 2, z);
+  ironSight.add(mesh);
+}
+sightBlock('rear_base', 0.067, 0.059, 0.077, 0.04, 0, 0.14);
+sightBlock('rear_left', 0.019, 0.077, sightHeight, 0.04, -0.024, 0.14);
+sightBlock('rear_right', 0.019, 0.077, sightHeight, 0.04, 0.024, 0.14);
+sightBlock('front_base', 0.037, 0.041, 0.066, 0.039, 0, -0.56);
+sightBlock('front_post', 0.012, 0.066, sightHeight, 0.021, 0, -0.56);
+smg.model.children.push(nodeData(ironSight));
+
+// Port addition: a rocket launcher with a flared muzzle and exhaust.
 const launcher = new THREE.Group();
 const part = (w, h, d, x, y, z, ink) => { const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), render.makeInkMaterial({ ink })); mesh.position.set(x, y, z); launcher.add(mesh); return mesh; };
 // Tube section along the barrel: radius at the rear end, radius at the front end, length, centre z.

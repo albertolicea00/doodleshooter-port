@@ -212,7 +212,6 @@ func _draw_crosshair(player: DoodlePlayer, center: Vector2) -> void:
 		if radius >= 1.0:
 			draw_arc(center, radius, 0.0, TAU, 64, halo, 2.5, true)
 			draw_arc(center, radius, 0.0, TAU, 64, red_tone, 1.0, true)
-	if player.aiming and player.weapon_index in [1, 5]:
 		draw_circle(center, 3.5 * scale_mul, halo, true, -1.0, true)
 		draw_circle(center, 2.0 * scale_mul, red_tone, true, -1.0, true)
 	if player.aiming and player.weapon_index == 6 and not player.charging:
