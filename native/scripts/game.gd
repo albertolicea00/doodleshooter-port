@@ -939,25 +939,21 @@ func _clear_settings_menu(title: String, subtitle: String, width: float = 1160.0
 	menu.offset_right = width * 0.5
 
 func show_settings() -> void:
-	_clear_settings_menu(tr("Settings"), tr("Choose how you want to play"))
-	var top_row = HBoxContainer.new()
-	top_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	top_row.add_theme_constant_override("separation", 16)
-	menu_items.add_child(top_row)
-	var access_button = _button("ACCESSIBILITY", show_accessibility_settings)
-	access_button.custom_minimum_size.x = 210
-	access_button.reparent(top_row)
-	var language_button = _button("LANGUAGE", show_language_settings)
-	language_button.custom_minimum_size.x = 180
-	language_button.reparent(top_row)
-	var touch_button = _button("TOUCH & AIMING", show_touch_settings)
-	touch_button.custom_minimum_size.x = 230
-	touch_button.reparent(top_row)
-	var controller_button = _button("CONTROLLER & MOTION", show_controller_settings)
-	controller_button.custom_minimum_size.x = 250
-	controller_button.reparent(top_row)
-	for button in [access_button, language_button, touch_button, controller_button]:
-		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_clear_settings_menu(tr("Settings"), tr("Choose how you want to play"), 520.0)
+	var start = menu_items.get_child_count()
+	_button("SOUND & GRAPHICS", show_sound_graphics_settings)
+	_button("ACCESSIBILITY", show_accessibility_settings)
+	_button("LANGUAGE", show_language_settings)
+	_button("TOUCH & AIMING", show_touch_settings)
+	_button("CONTROLLER & MOTION", show_controller_settings)
+	_card_wrap(start)
+	if paused:
+		_back_button(pause_menu, "BACK TO PAUSE")
+	else:
+		_back_button(show_main_menu)
+
+func show_sound_graphics_settings() -> void:
+	_clear_settings_menu(tr("Sound & Graphics"), tr("Audio, visual detail, and screen effects"))
 	var start = menu_items.get_child_count()
 	_credit_section(tr("Sound"), "")
 	_slider(tr("Music volume"), sound.music_volume, 0, 1, func(value): sound.music_volume = value; save_settings())
@@ -972,10 +968,7 @@ func show_settings() -> void:
 	_toggle(tr("Frame rate counter"), show_fps, func(value): show_fps = value; save_settings())
 	_toggle(tr("Dizzy screen sway"), screen_effects, func(value): screen_effects = value; save_settings())
 	_card_wrap(start, split)
-	if paused:
-		_back_button(pause_menu, "BACK TO PAUSE")
-	else:
-		_back_button(show_main_menu)
+	_back_button(show_settings, "BACK TO SETTINGS")
 
 func show_language_settings() -> void:
 	_clear_settings_menu(tr("Language"), tr("Choose the language for menus and gameplay."), 680.0)
@@ -1207,7 +1200,7 @@ func _controller_picker(column: VBoxContainer, ps5_lines: Array[String]) -> void
 	var group = ButtonGroup.new()
 	var buttons: Array[Button] = []
 	for index in 2:
-		var xbox = index == 0
+		var xbox = index == 1
 		var button = Button.new()
 		button.text = tr("XBOX CONTROLLER") if xbox else tr("PS CONTROLLER")
 		button.flat = true
@@ -2604,7 +2597,7 @@ func run_smoke() -> void:
 	assert(customize_layout.get_parent().get_child_count() == 2 and customize_layout.autowrap_mode == TextServer.AUTOWRAP_OFF, "Customize Layout must be the only button in the touch heading and stay on one line")
 	var xbox_tab = await smoke_menu_button("MANDO XBOX")
 	var ps_tab = await smoke_menu_button("MANDO PS")
-	assert(xbox_tab.get_parent() == ps_tab.get_parent() and xbox_tab.get_index() == 0 and xbox_tab.button_pressed, "Xbox must be first and selected when Controls opens")
+	assert(xbox_tab.get_parent() == ps_tab.get_parent() and ps_tab.get_index() == 0 and xbox_tab.button_pressed, "PS must be first and Xbox selected when Controls opens")
 	await smoke_tap_button("MANDO PS")
 	assert(ps_tab.button_pressed and not controls_xbox, "The PlayStation tab must show the PlayStation controls")
 	await smoke_tap_button("MANDO XBOX")
