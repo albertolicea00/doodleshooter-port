@@ -36,4 +36,5 @@ native/addons/apklis_support/*.aar
 android-plugin/.gradle/
 android-plugin/.kotlin/
 android-plugin/build/
+android-plugin/libs/
 android-plugin/local.properties

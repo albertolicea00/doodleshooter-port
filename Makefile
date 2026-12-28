@@ -103,8 +103,12 @@ android-release: import
 	"$(PYTHON)" tools/sign_apk.py "$(ANDROID_RELEASE_UNSIGNED)" "$(ANDROID_RELEASE_APK)" keys/release.properties
 	rm -f "$(ANDROID_RELEASE_UNSIGNED)"
 
+# Godot's Java classes, taken from the installed export templates.
+android-plugin/libs/godot-classes.jar:
+	"$(PYTHON)" tools/godot_classes.py "$@"
+
 # Kotlin plugin with the Apklis payment library; only the Apklis export bundles it.
-apklis-plugin:
+apklis-plugin: android-plugin/libs/godot-classes.jar
 	cd android-plugin && ./gradlew --console=plain testReleaseUnitTest installPlugin
 
 # Same game as android-release plus voluntary contributions. Needs a Gradle build, so Godot

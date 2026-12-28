@@ -25,7 +25,14 @@ android {
 dependencies {
     // An AAR carries no dependencies: native/addons/apklis_support/export_plugin.gd adds the
     // license library to the game's Gradle build. Keep both versions in step.
-    compileOnly("org.godotengine:godot:4.6.3.stable")
+    // `make apklis-plugin` takes Godot's classes from the installed export templates, which saves
+    // a 100 MB download; Maven is the fallback.
+    val godotClasses = file("libs/godot-classes.jar")
+    if (godotClasses.exists()) {
+        compileOnly(files(godotClasses))
+    } else {
+        compileOnly("org.godotengine:godot:4.6.3.stable")
+    }
     compileOnly("com.github.z17-cuba:ApklisLicenseValidator:v.1.0.7")
     compileOnly("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.6.4")
 
