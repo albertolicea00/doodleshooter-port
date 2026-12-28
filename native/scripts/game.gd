@@ -1561,7 +1561,10 @@ func _render_update_release(release: Dictionary) -> void:
 	var decorated: Array[Dictionary] = []
 	for item in raw_assets:
 		if item is Dictionary and str(item.get("browser_download_url", "")) != "":
-			var info = _classify_release_asset(str(item.get("name", "build")))
+			var asset_name = str(item.get("name", "build"))
+			if "apklist" in asset_name.to_lower():
+				continue
+			var info = _classify_release_asset(asset_name)
 			var mb = float(item.get("size", 0)) / 1048576.0
 			var size_text = " · %.1f MB" % mb if mb >= 0.1 else ""
 			decorated.append({
