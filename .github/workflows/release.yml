@@ -44,6 +44,7 @@ jobs:
       commit: ${{ steps.release.outputs.commit }}
       endpoint: ${{ steps.release.outputs.endpoint }}
       stem: ${{ steps.release.outputs.stem }}
+      android_stem: ${{ steps.release.outputs.android_stem }}
       windows: ${{ steps.release.outputs.windows }}
       android: ${{ steps.release.outputs.android }}
       macos: ${{ steps.release.outputs.macos }}
@@ -67,6 +68,8 @@ jobs:
           commit="$(git rev-parse HEAD)"
           [[ "$RELEASE_TAG" == "v$version" ]]
           stem="doodleshooter-port-$RELEASE_TAG-$code-release"
+          android_code="$(python3 tools/bump_version.py --android-code)"
+          android_stem="doodleshooter-port-$RELEASE_TAG-$android_code-release"
           releases="repos/$GITHUB_REPOSITORY/releases"
           release_id="$(gh api --paginate "$releases?per_page=100" --jq ".[] | select(.tag_name == \"$RELEASE_TAG\") | .id")"
           if [[ -z "$release_id" ]]; then
@@ -80,13 +83,14 @@ jobs:
           {
             printf 'commit=%s\n' "$commit"
             printf 'stem=%s\n' "$stem"
+            printf 'android_stem=%s\n' "$android_stem"
             printf 'endpoint=%s\n' "$endpoint"
           } >> "$GITHUB_OUTPUT"
           for target in windows android macos; do
             [[ "$TARGETS" == all || "$TARGETS" == "$target" ]] || continue
             case "$target" in
               windows) name="$stem.exe.zip" ;;
-              android) name="$stem.apk" ;;
+              android) name="$android_stem.apk" ;;
               macos) name="$stem.dmg" ;;
             esac
             state="$(jq -r --arg name "$name" '.[] | select(.name == $name) | .state' <<< "$assets")"
@@ -104,6 +108,7 @@ jobs:
     timeout-minutes: 25
     env:
       RELEASE_STEM: ${{ needs.prepare.outputs.stem }}
+      ANDROID_STEM: ${{ needs.prepare.outputs.android_stem }}
       RELEASE_ENDPOINT: ${{ needs.prepare.outputs.endpoint }}
       BUILD_WINDOWS: ${{ needs.prepare.outputs.windows }}
       BUILD_ANDROID: ${{ needs.prepare.outputs.android }}
@@ -182,11 +187,11 @@ jobs:
               print(f"::add-mask::{value}")
           PY
           make android-release
-          apk="builds/android/$RELEASE_STEM.apk"
+          apk="builds/android/$ANDROID_STEM.apk"
           tools="$ANDROID_HOME/build-tools/36.0.0"
           "$tools/apksigner" verify --print-certs "$apk"
           badging="$("$tools/aapt" dump badging "$apk")"
-          code="$(python3 tools/bump_version.py --code)"
+          code="$(python3 tools/bump_version.py --android-code)"
           grep -F "package: name='com.doodleshooter.port' versionCode='$code' versionName='${RELEASE_TAG#v}'" <<< "$badging"
 
       - name: Upload and verify the release assets
@@ -198,7 +203,7 @@ jobs:
             paths+=("builds/windows/$RELEASE_STEM.exe.zip")
           fi
           if [[ "$BUILD_ANDROID" == true ]]; then
-            paths+=("builds/android/$RELEASE_STEM.apk")
+            paths+=("builds/android/$ANDROID_STEM.apk")
           fi
           for path in "${paths[@]}"; do
             name="${path##*/}"

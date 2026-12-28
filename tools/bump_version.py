@@ -9,6 +9,14 @@ PROJECT_GODOT = ROOT / "native/project.godot"
 EXPORT_PRESETS = ROOT / "native/export_presets.cfg"
 
 
+APKLIST_PRESET = "Android Apklis (arm64)"
+
+
+def android_code(base: int, apklist: bool = False) -> int:
+    """Even codes for the Apklis APK, odd ones for every other Android APK."""
+    return base * 2 if apklist else base * 2 + 1
+
+
 def read_current() -> tuple[tuple[int, int, int], int]:
     project_text = PROJECT_GODOT.read_text()
     version_match = re.search(r'^config/version="(\d+)\.(\d+)\.(\d+)"', project_text, re.M)
@@ -20,8 +28,9 @@ def read_current() -> tuple[tuple[int, int, int], int]:
     code_match = re.search(r'^version/code=(\d+)', presets_text, re.M)
     if not code_match:
         raise SystemExit("Could not find version/code=<int> in native/export_presets.cfg")
-    code = int(code_match.group(1))
-    return version, code
+    # The first Android preset holds base * 2 + 1; the base is the build number elsewhere.
+    base = (int(code_match.group(1)) - 1) // 2
+    return version, base
 
 
 def compute_next(current: tuple[int, int, int], kind: str) -> str:
@@ -47,14 +56,18 @@ def update_files(new_version: str, new_code: int) -> None:
 
     lines = EXPORT_PRESETS.read_text().splitlines(keepends=True)
     current_platform = ""
+    current_preset = ""
     updated: list[str] = []
     for line in lines:
+        name_match = re.match(r'^name="([^"]+)"', line)
+        if name_match:
+            current_preset = name_match.group(1)
         platform_match = re.match(r'^platform="([^"]+)"', line)
         if platform_match:
             current_platform = platform_match.group(1)
 
         if line.startswith("version/code="):
-            line = f"version/code={new_code}\n"
+            line = f"version/code={android_code(new_code, current_preset == APKLIST_PRESET)}\n"
         elif line.startswith("version/name="):
             line = f'version/name="{new_version}"\n'
         elif line.startswith("application/short_version="):
@@ -82,7 +95,9 @@ def main() -> None:
     parser.add_argument("kind", nargs="?", choices=["major", "minor", "patch"], help="Version component to bump")
     parser.add_argument("--show", action="store_true", help="Print the current version and version code")
     parser.add_argument("--version", action="store_true", help="Print only the current X.Y.Z version")
-    parser.add_argument("--code", action="store_true", help="Print only the current version code")
+    parser.add_argument("--code", action="store_true", help="Print only the base version code")
+    parser.add_argument("--android-code", action="store_true", help="Print only the Android version code (odd)")
+    parser.add_argument("--apklist-code", action="store_true", help="Print only the Apklis version code (even)")
     args = parser.parse_args()
 
     current, code = read_current()
@@ -93,8 +108,14 @@ def main() -> None:
     if args.code:
         print(code)
         return
+    if args.android_code:
+        print(android_code(code))
+        return
+    if args.apklist_code:
+        print(android_code(code, apklist=True))
+        return
     if args.show or not args.kind:
-        print(f"version={current_str} version_code={code}")
+        print(f"version={current_str} version_code={code} android={android_code(code)} apklist={android_code(code, apklist=True)}")
         return
 
     new_version = compute_next(current, args.kind)

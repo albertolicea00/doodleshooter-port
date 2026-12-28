@@ -319,7 +319,7 @@ Screenshots are written to `builds/validation/` (*override with `DOODLE_CAPTURE_
 | `make android-apklist` | Apklis APK with voluntary contributions, `...-release-apklist.apk`, signed with `keys/apklist.properties` |
 | `make install-android` | installs the current debug APK on an `adb`-connected device |
 
-For example, version `2.0.1` with version code `1` gives `doodleshooter-port-v2.0.1-1-debug.apk`. The debug APK uses the `Android` preset (`ARM64` and `x86_64`); the release APK uses the `Android Release (arm64)` preset (`ARM64` only), exported unsigned and signed afterwards. `bump_version.py` keeps both presets' versions in step. `AAB` exports require a Gradle build and are not set up.
+For example, version `2.0.6` with Android version code `13` gives `doodleshooter-port-v2.0.6-13-debug.apk`. The debug APK uses the `Android` preset (`ARM64` and `x86_64`); the release APK uses the `Android Release (arm64)` preset (`ARM64` only), exported unsigned and signed afterwards. `bump_version.py` keeps both presets' versions in step. `AAB` exports require a Gradle build and are not set up.
 
 Run one Godot export at a time, also across projects: parallel exports share Godot's temporary APK in its global cache and fail with "Could not unzip temporary unaligned APK" or produce a broken APK.
 
@@ -329,14 +329,15 @@ Run one Godot export at a time, also across projects: parallel exports share God
 
 - The `Android Apklis (arm64)` preset uses a Gradle build; `native/addons/apklis_support/` adds the plugin compiled from `android-plugin/` and the official Apklis license library.
 - Contributions are one-day licenses in the `com.doodleshooter.port` group at console.apklis.cu. Their UUIDs and prices live in `SUPPORT_TIERS` (`native/scripts/game.gd`); the group's **public** key is `android-plugin/src/main/assets/license_private_key.pub` (the library requires that misleading name).
-- The APK's signing certificate differs from the other release APK's, so Android will not install one over the other.
+- Version codes are even here and odd in the other Android APKs, so they never repeat (see below).
+- The APK's signing certificate differs from the other release APK's, so Android will not install one over the other, whatever their version codes.
 
 ### Version and version code
 
-The version comes from `config/version` in `native/project.godot` and the version code from `version/code` in `native/export_presets.cfg`. `tools/bump_version.py` reads both (`--version`, `--code`, `--show`) and the `Makefile` names the APKs from them, so never edit the file names by hand:
+The version comes from `config/version` in `native/project.godot` and the version code from `version/code` in `native/export_presets.cfg`. Each release has a base number `N`, used as is on iOS and desktop; Android uses `2N + 1` (odd) and the Apklis APK `2N` (even). `tools/bump_version.py` reads both (`--version`, `--code`, `--show`) and the `Makefile` names the APKs from them, so never edit the file names by hand:
 
 ```sh
-make version      # version=X.Y.Z version_code=N
+make version      # version=X.Y.Z version_code=N android=2N+1 apklist=2N
 make bump-patch   # or bump-minor / bump-major: new version, version code + 1
 ```
 

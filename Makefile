@@ -9,10 +9,13 @@ NPM ?= npm
 PROJECT := native
 VERSION := $(shell "$(PYTHON)" tools/bump_version.py --version)
 VERSION_CODE := $(shell "$(PYTHON)" tools/bump_version.py --code)
-ANDROID_APK := builds/android/doodleshooter-port-v$(VERSION)-$(VERSION_CODE)-debug.apk
-ANDROID_RELEASE_APK := builds/android/doodleshooter-port-v$(VERSION)-$(VERSION_CODE)-release.apk
+# Even for Apklis, odd for the other Android APKs.
+ANDROID_CODE := $(shell "$(PYTHON)" tools/bump_version.py --android-code)
+APKLIST_CODE := $(shell "$(PYTHON)" tools/bump_version.py --apklist-code)
+ANDROID_APK := builds/android/doodleshooter-port-v$(VERSION)-$(ANDROID_CODE)-debug.apk
+ANDROID_RELEASE_APK := builds/android/doodleshooter-port-v$(VERSION)-$(ANDROID_CODE)-release.apk
 ANDROID_RELEASE_UNSIGNED := $(ANDROID_RELEASE_APK:.apk=-unsigned.apk)
-ANDROID_APKLIST_APK := $(ANDROID_RELEASE_APK:.apk=-apklist.apk)
+ANDROID_APKLIST_APK := builds/android/doodleshooter-port-v$(VERSION)-$(APKLIST_CODE)-release-apklist.apk
 ANDROID_APKLIST_UNSIGNED := $(ANDROID_APKLIST_APK:.apk=-unsigned.apk)
 IOS_ZIP := builds/ios/doodleshooter-port-v$(VERSION).zip
 WINDOWS_EXE := builds/windows/doodleshooter-port-v$(VERSION)-$(VERSION_CODE)-release.exe
