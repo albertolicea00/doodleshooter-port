@@ -19,6 +19,7 @@ on:
           - all
           - windows
           - android
+          - apklist
           - macos
 
 permissions:
@@ -46,6 +47,7 @@ jobs:
       stem: ${{ steps.release.outputs.stem }}
       windows: ${{ steps.release.outputs.windows }}
       android: ${{ steps.release.outputs.android }}
+      apklist: ${{ steps.release.outputs.apklist }}
       macos: ${{ steps.release.outputs.macos }}
     steps:
       - name: Validate the tag format
@@ -82,11 +84,12 @@ jobs:
             printf 'stem=%s\n' "$stem"
             printf 'endpoint=%s\n' "$endpoint"
           } >> "$GITHUB_OUTPUT"
-          for target in windows android macos; do
+          for target in windows android apklist macos; do
             [[ "$TARGETS" == all || "$TARGETS" == "$target" ]] || continue
             case "$target" in
               windows) name="$stem.exe.zip" ;;
               android) name="$stem.apk" ;;
+              apklist) name="$stem-apklist.apk" ;;
               macos) name="$stem.dmg" ;;
             esac
             state="$(jq -r --arg name "$name" '.[] | select(.name == $name) | .state' <<< "$assets")"
@@ -99,7 +102,7 @@ jobs:
 
   windows-android:
     needs: prepare
-    if: needs.prepare.outputs.windows == 'true' || needs.prepare.outputs.android == 'true'
+    if: needs.prepare.outputs.windows == 'true' || needs.prepare.outputs.android == 'true' || needs.prepare.outputs.apklist == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:
@@ -107,6 +110,7 @@ jobs:
       RELEASE_ENDPOINT: ${{ needs.prepare.outputs.endpoint }}
       BUILD_WINDOWS: ${{ needs.prepare.outputs.windows }}
       BUILD_ANDROID: ${{ needs.prepare.outputs.android }}
+      BUILD_APKLIST: ${{ needs.prepare.outputs.apklist }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -128,7 +132,7 @@ jobs:
           if [[ "$BUILD_WINDOWS" == true ]]; then
             unzip -qj "$godot_dir/templates.tpz" 'templates/windows_release_x86_64.exe' -d "$templates"
           fi
-          if [[ "$BUILD_ANDROID" != true ]]; then
+          if [[ "$BUILD_ANDROID" != true && "$BUILD_APKLIST" != true ]]; then
             exit 0
           fi
           unzip -qj "$godot_dir/templates.tpz" 'templates/android_release.apk' -d "$templates"
@@ -189,6 +193,42 @@ jobs:
           code="$(python3 tools/bump_version.py --code)"
           grep -F "package: name='com.doodleshooter.port' versionCode='$code' versionName='${RELEASE_TAG#v}'" <<< "$badging"
 
+      - name: Export and verify the signed Apklis APK
+        if: env.BUILD_APKLIST == 'true'
+        env:
+          ANDROID_APKLIST_KEYSTORE_B64: ${{ secrets.ANDROID_APKLIST_KEYSTORE_B64 }}
+          ANDROID_APKLIST_PROPERTIES_B64: ${{ secrets.ANDROID_APKLIST_PROPERTIES_B64 }}
+        run: |
+          [[ -n "$ANDROID_APKLIST_KEYSTORE_B64" && -n "$ANDROID_APKLIST_PROPERTIES_B64" ]]
+          umask 077
+          mkdir -p keys
+          trap 'rm -f keys/apklist.jks keys/apklist.properties' EXIT
+          printf '%s' "$ANDROID_APKLIST_KEYSTORE_B64" | base64 --decode > keys/apklist.jks
+          printf '%s' "$ANDROID_APKLIST_PROPERTIES_B64" | base64 --decode > keys/apklist.properties
+          unset ANDROID_APKLIST_KEYSTORE_B64 ANDROID_APKLIST_PROPERTIES_B64
+          python3 - <<'PY'
+          import sys
+          from pathlib import Path
+          sys.path.insert(0, "tools")
+          from sign_apk import read_properties
+          path = Path("keys/apklist.properties")
+          names = ("storePassword", "keyPassword")
+          values = {read_properties(path).get(name, "") for name in names}
+          for line in path.read_text(encoding="utf-8").splitlines():
+              key, _, raw = line.partition("=")
+              if key.strip() in names:
+                  values.add(raw.strip())
+          for value in values - {""}:
+              print(f"::add-mask::{value}")
+          PY
+          make android-apklist
+          apk="builds/android/$RELEASE_STEM-apklist.apk"
+          tools="$ANDROID_HOME/build-tools/36.0.0"
+          "$tools/apksigner" verify --print-certs "$apk"
+          badging="$("$tools/aapt" dump badging "$apk")"
+          code="$(python3 tools/bump_version.py --code)"
+          grep -F "package: name='cu.doodleshooter.port' versionCode='$code' versionName='${RELEASE_TAG#v}'" <<< "$badging"
+
       - name: Upload and verify the release assets
         env:
           GH_TOKEN: ${{ github.token }}
@@ -199,6 +239,9 @@ jobs:
           fi
           if [[ "$BUILD_ANDROID" == true ]]; then
             paths+=("builds/android/$RELEASE_STEM.apk")
+          fi
+          if [[ "$BUILD_APKLIST" == true ]]; then
+            paths+=("builds/android/$RELEASE_STEM-apklist.apk")
           fi
           for path in "${paths[@]}"; do
             name="${path##*/}"
