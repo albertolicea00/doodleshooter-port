@@ -758,11 +758,21 @@ func show_main_menu() -> void:
 	updates_pad.add_theme_constant_override("margin_bottom", 8)
 	updates_pad.mouse_filter = Control.MOUSE_FILTER_PASS
 	header.add_child(updates_pad)
+	var updates_row = HBoxContainer.new()
+	updates_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	updates_row.add_theme_constant_override("separation", 10)
+	updates_row.mouse_filter = Control.MOUSE_FILTER_PASS
+	updates_pad.add_child(updates_row)
+	var has_apklis_support = Engine.has_singleton("ApklisSupport")
 	var updates_btn = _button("CHECK FOR UPDATES", show_updates_menu, "AltButton")
-	updates_btn.custom_minimum_size = Vector2(230, 34)
+	updates_btn.custom_minimum_size = Vector2(210 if has_apklis_support else 230, 34)
 	updates_btn.add_theme_font_size_override("font_size", 18)
-	updates_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	updates_btn.reparent(updates_pad)
+	updates_btn.reparent(updates_row)
+	if has_apklis_support:
+		var support_btn = _button("SUPPORT THIS PORT", show_support, "AltButton")
+		support_btn.custom_minimum_size = Vector2(210, 34)
+		support_btn.add_theme_font_size_override("font_size", 18)
+		support_btn.reparent(updates_row)
 	var play_offline = _button("START SOLO", show_offline_menu, "StartButton")
 	play_offline.custom_minimum_size = Vector2(420, 48)
 	play_offline.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -795,11 +805,6 @@ func show_main_menu() -> void:
 		info_btn.custom_minimum_size = Vector2(420, 38)
 		info_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		info_btn.reparent(info_col)
-	if Engine.has_singleton("ApklisSupport"):
-		var support_btn = _button("SUPPORT THIS PORT", show_support, "AltButton")
-		support_btn.custom_minimum_size = Vector2(420, 38)
-		support_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		support_btn.reparent(info_col)
 	if not OS.has_feature("mobile"):
 		var bottom_row = HBoxContainer.new()
 		bottom_row.add_theme_constant_override("separation", 10)

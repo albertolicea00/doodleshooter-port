@@ -41,7 +41,7 @@ help:
 	  'make build            Export the Android debug APK' \
 	  'make android          Export the Android debug APK (doodleshooter-port-v<version>-<code>-debug.apk)' \
 	  'make android-release  Export the release APK (...-release.apk; signed with keys/release.properties)' \
-	  'make android-apklist  Export the Apklis APK with contributions (...-release-apklist.apk; signed with keys/apklist.properties)' \
+	  'make android-apklist  Export the Apklis APK with contributions (...-release-apklist.apk; signed with keys/release.properties)' \
 	  'make ipa              Export the signed iOS IPA (team from keys/ios.properties)' \
 	  'make ios              Export the iOS project once signing is configured' \
 	  'make windows          Export builds/windows/doodleshooter-port-v<version>-<code>-release.exe' \
@@ -116,7 +116,7 @@ apklis-plugin: android-plugin/libs/godot-classes.jar
 android-apklist: apklis-plugin import
 	mkdir -p "$(dir $(ANDROID_APKLIST_APK))"
 	"$(GODOT_BIN)" --headless --path "$(PROJECT)" --install-android-build-template --export-release "Android Apklis (arm64)" "$(CURDIR)/$(ANDROID_APKLIST_UNSIGNED)"
-	"$(PYTHON)" tools/sign_apk.py "$(ANDROID_APKLIST_UNSIGNED)" "$(ANDROID_APKLIST_APK)" keys/apklist.properties
+	"$(PYTHON)" tools/sign_apk.py "$(ANDROID_APKLIST_UNSIGNED)" "$(ANDROID_APKLIST_APK)" keys/release.properties
 	rm -f "$(ANDROID_APKLIST_UNSIGNED)"
 
 # Signed IPA from the iOS preset: builds/ios/doodleshooter-port-v<version>-<build>-release.ipa.
