@@ -316,11 +316,20 @@ Screenshots are written to `builds/validation/` (*override with `DOODLE_CAPTURE_
 |---|---|
 | `make android` (or `make build`) | debug APK `builds/android/doodleshooter-port-v<version>-<versionCode>-debug.apk` |
 | `make android-release` | release APK `builds/android/doodleshooter-port-v<version>-<versionCode>-release.apk`, signed with `keys/release.properties` |
+| `make android-apklist` | Apklis APK with voluntary contributions, `...-release-apklist.apk`, signed with `keys/apklist.properties` |
 | `make install-android` | installs the current debug APK on an `adb`-connected device |
 
 For example, version `2.0.1` with version code `1` gives `doodleshooter-port-v2.0.1-1-debug.apk`. The debug APK uses the `Android` preset (`ARM64` and `x86_64`); the release APK uses the `Android Release (arm64)` preset (`ARM64` only), exported unsigned and signed afterwards. `bump_version.py` keeps both presets' versions in step. `AAB` exports require a Gradle build and are not set up.
 
 Run one Godot export at a time, also across projects: parallel exports share Godot's temporary APK in its global cache and fail with "Could not unzip temporary unaligned APK" or produce a broken APK.
+
+### Apklis build (`make android-apklist`)
+
+`builds/android/doodleshooter-port-v<version>-<versionCode>-release-apklist.apk` is the release APK plus a **Support this port** menu entry for voluntary contributions, signed with `keys/apklist.properties` / `keys/apklist.jks` (both git-ignored). Contributions unlock nothing, and the other builds contain neither the button nor the payment library.
+
+- The `Android Apklis (arm64)` preset uses a Gradle build; `native/addons/apklis_support/` adds the plugin compiled from `android-plugin/` and the official Apklis license library.
+- Contributions are one-day licenses in the `com.doodleshooter.port` group at console.apklis.cu. Their UUIDs and prices live in `SUPPORT_TIERS` (`native/scripts/game.gd`); the group's **public** key is `android-plugin/src/main/assets/license_private_key.pub` (the library requires that misleading name).
+- The APK's signing certificate differs from the other release APK's, so Android will not install one over the other.
 
 ### Version and version code
 

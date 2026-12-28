@@ -33,5 +33,8 @@ pointing/emulate_mouse_from_touch=true
 sensors/enable_gyroscope=true
 sensors/enable_accelerometer=true
 
+[editor_plugins]
+enabled=PackedStringArray("res://addons/apklis_support/plugin.cfg")
+
 [internationalization]
 locale/translations=PackedStringArray("res://i18n/es.po", "res://i18n/pt_BR.po", "res://i18n/fr.po", "res://i18n/de.po", "res://i18n/it.po", "res://i18n/ru.po", "res://i18n/zh_Hans.po", "res://i18n/ja.po", "res://i18n/ko.po")

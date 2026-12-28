@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Lets the license library reach the Apklis app, which holds the user's session (Android 11+). -->
+    <queries>
+        <package android:name="cu.uci.android.apklis" />
+        <intent>
+            <action android:name="android.accounts.AccountAuthenticator" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="apklis" />
+        </intent>
+    </queries>
+
+    <application>
+        <meta-data
+            android:name="org.godotengine.plugin.v2.ApklisSupport"
+            android:value="com.doodleshooter.apklis.ApklisSupportPlugin" />
+    </application>
+</manifest>

@@ -74,6 +74,27 @@ const LANGUAGES = {
 	"ko": "한국어",
 }
 var update_request: HTTPRequest
+# Voluntary contributions sold as one-day Apklis licenses; they unlock nothing. UUIDs and prices
+# must match the license group at console.apklis.cu. The ApklisSupport plugin exists only in the
+# "Android Apklis (arm64)" export.
+const SUPPORT_TIERS = [
+	["debe7e36-fb42-4143-ae51-13f5eddcb310", "A candy", 20],
+	["2619a785-10ae-4927-8588-93993392e865", "A coffee", 50],
+	["9abb727b-1297-43a3-a2eb-0434fce976c0", "A lollipop", 100],
+	["f898422e-e60e-4664-851c-9002756ac01f", "A snack", 250],
+	["3fcdd1a4-939e-49f3-a91d-970fb4f35a89", "A lunch", 500],
+	["994c903d-50e7-4d05-8187-6b0fd3a36845", "Project patron", 1000],
+]
+const SUPPORT_MESSAGES = {
+	"paid": "Thank you for your support! Your contribution arrived.",
+	"already_active": "Your previous contribution is still active in Apklis (it lasts one day). You were not charged again. Thank you!",
+	"sign_in": "Open Apklis, sign in to your account, and try again.",
+	"apklis_missing": "To contribute you need the Apklis app installed and signed in.",
+	"offline": "No connection. Turn on mobile data or Wi-Fi and try again.",
+	"failed": "The payment could not be confirmed. If you already paid in Transfermóvil, do not pay again.",
+}
+var support_label: Label
+var support_busy = false
 var update_dots_timer: Timer
 var show_fps = true
 var smokes: Array = []
@@ -774,6 +795,11 @@ func show_main_menu() -> void:
 		info_btn.custom_minimum_size = Vector2(420, 38)
 		info_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		info_btn.reparent(info_col)
+	if Engine.has_singleton("ApklisSupport"):
+		var support_btn = _button("SUPPORT THIS PORT", show_support, "AltButton")
+		support_btn.custom_minimum_size = Vector2(420, 38)
+		support_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		support_btn.reparent(info_col)
 	if not OS.has_feature("mobile"):
 		var bottom_row = HBoxContainer.new()
 		bottom_row.add_theme_constant_override("separation", 10)
@@ -1343,6 +1369,39 @@ func show_credits() -> void:
 		_back_button(pause_menu, "BACK TO PAUSE")
 	else:
 		_back_button(show_main_menu)
+
+func show_support() -> void:
+	_clear_menu(tr("Support this port"), tr("The game is free. Contributing is voluntary and unlocks nothing."))
+	_credit_section("", tr("Contributions go to @albertolicea00, who made this unofficial port, not to the creators of the original game. Payment goes through Apklis and Transfermóvil."))
+	support_label = Label.new()
+	support_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	support_label.custom_minimum_size.x = 480
+	support_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	support_label.visible = support_busy
+	support_label.text = tr("Waiting for Apklis…")
+	menu_items.add_child(support_label)
+	for tier in SUPPORT_TIERS:
+		var button = _button("", _contribute.bind(tier[0]), "AltButton")
+		button.text = "%s · %d CUP" % [tr(tier[1]), tier[2]]
+	_back_button(show_main_menu)
+
+func _contribute(license_uuid: String) -> void:
+	if support_busy or not Engine.has_singleton("ApklisSupport"):
+		return
+	support_busy = true
+	support_label.text = tr("Waiting for Apklis…")
+	support_label.visible = true
+	var plugin = Engine.get_singleton("ApklisSupport")
+	plugin.connect("contribution_finished", _on_contribution_finished, CONNECT_ONE_SHOT)
+	plugin.contribute(license_uuid)
+
+func _on_contribution_finished(result: String) -> void:
+	support_busy = false
+	if not is_instance_valid(support_label):
+		return
+	# Closing the QR is a normal way out, so it shows no message.
+	support_label.visible = SUPPORT_MESSAGES.has(result)
+	support_label.text = tr(SUPPORT_MESSAGES.get(result, ""))
 
 func _credit_section(title: String, body: String) -> RichTextLabel:
 	var heading = Label.new()
@@ -2506,6 +2565,10 @@ func run_smoke() -> void:
 	await smoke_tap_button("BACK TO CREDITS")
 	await smoke_tap_button("BACK TO MAIN MENU")
 	assert(menu_items.get_child(0).get_child(0).get_child(0).text + menu_items.get_child(0).get_child(0).get_child(1).text == "DOODLE SHOOTER port", "Menu navigation must return to the main menu")
+	assert(not Engine.has_singleton("ApklisSupport") and menu_items.find_children("*", "Button", true, false).all(func(b): return b.text != "SUPPORT THIS PORT"), "Only the Apklis export may offer contributions")
+	show_support()
+	await get_tree().process_frame
+	assert(menu_items.get_children().filter(func(c): return c is Button and c.text.ends_with(" CUP")).size() == SUPPORT_TIERS.size(), "Every contribution must have its own button")
 	show_controls()
 	for i in 4:
 		await get_tree().process_frame

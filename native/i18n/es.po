@@ -1228,3 +1228,54 @@ msgstr "LAN · IP del anfitrión: %s"
 
 msgid "Online server: %s · lobby %s"
 msgstr "Servidor online: %s · sala %s"
+
+msgid "SUPPORT THIS PORT"
+msgstr "APOYAR ESTE PORT"
+
+msgid "Support this port"
+msgstr "Apoyar este port"
+
+msgid "The game is free. Contributing is voluntary and unlocks nothing."
+msgstr "El juego es gratis. Aportar es voluntario y no desbloquea nada."
+
+msgid "Contributions go to @albertolicea00, who made this unofficial port, not to the creators of the original game. Payment goes through Apklis and Transfermóvil."
+msgstr "Los aportes son para @albertolicea00, que hizo este port no oficial, no para los creadores del juego original. Se paga con Apklis y Transfermóvil."
+
+msgid "Waiting for Apklis…"
+msgstr "Esperando a Apklis…"
+
+msgid "A candy"
+msgstr "Un caramelo"
+
+msgid "A coffee"
+msgstr "Un cafecito"
+
+msgid "A lollipop"
+msgstr "Un chupachups"
+
+msgid "A snack"
+msgstr "Una merienda"
+
+msgid "A lunch"
+msgstr "Un almuerzo"
+
+msgid "Project patron"
+msgstr "Padrino del proyecto"
+
+msgid "Thank you for your support! Your contribution arrived."
+msgstr "¡Gracias por tu apoyo! Tu aporte llegó bien."
+
+msgid "Your previous contribution is still active in Apklis (it lasts one day). You were not charged again. Thank you!"
+msgstr "Tu aporte anterior sigue activo en Apklis (dura un día). No se cobró nada nuevo. ¡Gracias!"
+
+msgid "Open Apklis, sign in to your account, and try again."
+msgstr "Abre Apklis, inicia sesión con tu cuenta y vuelve a intentarlo."
+
+msgid "To contribute you need the Apklis app installed and signed in."
+msgstr "Para aportar necesitas tener instalada la app Apklis y la sesión iniciada."
+
+msgid "No connection. Turn on mobile data or Wi-Fi and try again."
+msgstr "No hay conexión. Activa los datos móviles o el wifi y vuelve a intentarlo."
+
+msgid "The payment could not be confirmed. If you already paid in Transfermóvil, do not pay again."
+msgstr "No se pudo confirmar el pago. Si ya pagaste en Transfermóvil, no vuelvas a pagar."

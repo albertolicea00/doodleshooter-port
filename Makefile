@@ -12,6 +12,8 @@ VERSION_CODE := $(shell "$(PYTHON)" tools/bump_version.py --code)
 ANDROID_APK := builds/android/doodleshooter-port-v$(VERSION)-$(VERSION_CODE)-debug.apk
 ANDROID_RELEASE_APK := builds/android/doodleshooter-port-v$(VERSION)-$(VERSION_CODE)-release.apk
 ANDROID_RELEASE_UNSIGNED := $(ANDROID_RELEASE_APK:.apk=-unsigned.apk)
+ANDROID_APKLIST_APK := $(ANDROID_RELEASE_APK:.apk=-apklist.apk)
+ANDROID_APKLIST_UNSIGNED := $(ANDROID_APKLIST_APK:.apk=-unsigned.apk)
 IOS_ZIP := builds/ios/doodleshooter-port-v$(VERSION).zip
 WINDOWS_EXE := builds/windows/doodleshooter-port-v$(VERSION)-$(VERSION_CODE)-release.exe
 LINUX_BIN := builds/linux/doodleshooter-port-v$(VERSION).x86_64
@@ -22,7 +24,7 @@ MAP ?=
 TAKE ?=
 REPLAY_SECONDS ?= 30
 
-.PHONY: ipa dmg help import run touch check build android android-release ios windows linux macos \
+.PHONY: ipa dmg help import run touch check build android android-release apklis-plugin android-apklist ios windows linux macos \
 	version bump-patch bump-minor bump-major \
 	install-android server-deps server test-server capture-menus capture-bosses capture-enemies capture-weapons record-replay maps map-previews screenshots benchmark-maps \
 	assets-reference audio-deps assets-audio controller-motion clean
@@ -36,6 +38,7 @@ help:
 	  'make build            Export the Android debug APK' \
 	  'make android          Export the Android debug APK (doodleshooter-port-v<version>-<code>-debug.apk)' \
 	  'make android-release  Export the release APK (...-release.apk; signed with keys/release.properties)' \
+	  'make android-apklist  Export the Apklis APK with contributions (...-release-apklist.apk; signed with keys/apklist.properties)' \
 	  'make ipa              Export the signed iOS IPA (team from keys/ios.properties)' \
 	  'make ios              Export the iOS project once signing is configured' \
 	  'make windows          Export builds/windows/doodleshooter-port-v<version>-<code>-release.exe' \
@@ -96,6 +99,18 @@ android-release: import
 	"$(GODOT_BIN)" --headless --path "$(PROJECT)" --export-release "Android Release (arm64)" "$(CURDIR)/$(ANDROID_RELEASE_UNSIGNED)"
 	"$(PYTHON)" tools/sign_apk.py "$(ANDROID_RELEASE_UNSIGNED)" "$(ANDROID_RELEASE_APK)" keys/release.properties
 	rm -f "$(ANDROID_RELEASE_UNSIGNED)"
+
+# Kotlin plugin with the Apklis payment library; only the Apklis export bundles it.
+apklis-plugin:
+	cd android-plugin && ./gradlew --console=plain testReleaseUnitTest installPlugin
+
+# Same game as android-release plus voluntary contributions. Needs a Gradle build, so Godot
+# unpacks its Android template into native/android/ (git-ignored).
+android-apklist: apklis-plugin import
+	mkdir -p "$(dir $(ANDROID_APKLIST_APK))"
+	"$(GODOT_BIN)" --headless --path "$(PROJECT)" --install-android-build-template --export-release "Android Apklis (arm64)" "$(CURDIR)/$(ANDROID_APKLIST_UNSIGNED)"
+	"$(PYTHON)" tools/sign_apk.py "$(ANDROID_APKLIST_UNSIGNED)" "$(ANDROID_APKLIST_APK)" keys/apklist.properties
+	rm -f "$(ANDROID_APKLIST_UNSIGNED)"
 
 # Signed IPA from the iOS preset: builds/ios/doodleshooter-port-v<version>-<build>-release.ipa.
 # Team from keys/ios.properties; IPA_METHOD=debugging|release-testing|app-store-connect.

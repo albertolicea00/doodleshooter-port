@@ -8,7 +8,7 @@ passwords reach apksigner through environment variables and are never printed.
 usage: sign_apk.py <unsigned.apk> <signed.apk> [keys/release.properties]
 
 release.properties follows Java Properties rules (a literal backslash is written \\\\):
-  storeFile=release.jks   (relative to the properties file)
+  storeFile=release.jks   (relative to the properties file; default <name>.jks)
   storePassword=...
   keyAlias=key0
   keyPassword=...
@@ -104,6 +104,7 @@ def main() -> None:
     if not props_path.is_file():
         fail(f"{props_path} not found; copy keys/release.properties.example and fill it in")
     props = read_properties(props_path)
+    props.setdefault("storeFile", f"{props_path.stem}.jks")
     missing = [k for k in ("storeFile", "storePassword", "keyAlias", "keyPassword") if not props.get(k)]
     if missing:
         fail(f"{props_path} is missing {', '.join(missing)}")
