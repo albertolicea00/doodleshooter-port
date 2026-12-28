@@ -93,8 +93,15 @@ const SUPPORT_MESSAGES = {
 	"offline": "No connection. Turn on mobile data or Wi-Fi and try again.",
 	"failed": "The payment could not be confirmed. If you already paid in Transfermóvil, do not pay again.",
 }
+const SUPPORT_FIRST_PROMPT_SECONDS = 5 * 3600.0
+const SUPPORT_REPEAT_MIN_SECONDS = 5 * 86400
+const SUPPORT_REPEAT_MAX_SECONDS = 6 * 86400
+const SUPPORT_AFTER_PAID_SECONDS = 30 * 86400
 var support_label: Label
 var support_busy = false
+var support_playtime = 0.0
+var support_playtime_unsaved = 0.0
+var support_next_prompt_unix = 0
 var update_dots_timer: Timer
 var show_fps = true
 var smokes: Array = []
@@ -213,6 +220,8 @@ func _ready() -> void:
 	TranslationServer.set_locale(saved_language if saved_language in LANGUAGES else "en")
 	best = int(preferences.get_value("progress", "best", 0))
 	checkpoint = int(preferences.get_value("progress", "checkpoint", 0))
+	support_playtime = float(preferences.get_value("support", "playtime_sec", 0.0))
+	support_next_prompt_unix = int(preferences.get_value("support", "next_prompt_unix", 0))
 	enemy_stats = ReferenceAssets.read_json("enemy_stats")
 	for id in PortBossDesigns.STATS:
 		var stats: Dictionary = PortBossDesigns.STATS[id].duplicate()
@@ -717,6 +726,11 @@ func show_main_menu() -> void:
 	_clear_remote_players()
 	playing = false
 	paused = false
+	_save_support_progress(true)
+	if Engine.has_singleton("ApklisSupport") and not capture_mode and not replay_recorder and not "--smoke" in OS.get_cmdline_user_args():
+		if _should_show_support_prompt(support_playtime, support_next_prompt_unix, int(Time.get_unix_time_from_system())):
+			show_support_prompt()
+			return
 	_clear_menu("DOODLE SHOOTER ", tr("native port, portable too"))
 	_apply_main_menu_backdrop()
 	menu_items.add_theme_constant_override("separation", 9)
@@ -1400,8 +1414,37 @@ func _contribute(license_uuid: String) -> void:
 	plugin.connect("contribution_finished", _on_contribution_finished, CONNECT_ONE_SHOT)
 	plugin.contribute(license_uuid)
 
+func _save_support_progress(force: bool = false) -> void:
+	if not Engine.has_singleton("ApklisSupport"):
+		return
+	if not force and support_playtime_unsaved < 60.0:
+		return
+	if support_playtime_unsaved <= 0.0 and not force:
+		return
+	support_playtime_unsaved = 0.0
+	preferences.set_value("support", "playtime_sec", support_playtime)
+	preferences.set_value("support", "next_prompt_unix", support_next_prompt_unix)
+	preferences.save(save_path)
+
+func _should_show_support_prompt(playtime: float, next_prompt_unix: int, now_unix: int) -> bool:
+	if playtime < SUPPORT_FIRST_PROMPT_SECONDS:
+		return false
+	return next_prompt_unix <= 0 or now_unix >= next_prompt_unix
+
+func _schedule_next_support_prompt(cooldown_seconds: int) -> void:
+	support_next_prompt_unix = int(Time.get_unix_time_from_system()) + cooldown_seconds
+	_save_support_progress(true)
+
+func show_support_prompt() -> void:
+	_schedule_next_support_prompt(randi_range(SUPPORT_REPEAT_MIN_SECONDS, SUPPORT_REPEAT_MAX_SECONDS))
+	_clear_menu(tr("Enjoying the game?"), tr("This port is free. Voluntary contributions via Apklis help keep it going and unlock nothing."))
+	_button("SUPPORT THIS PORT", show_support, "StartButton")
+	_button("NOT NOW", show_main_menu, "AltButton")
+
 func _on_contribution_finished(result: String) -> void:
 	support_busy = false
+	if result == "paid" or result == "already_active":
+		_schedule_next_support_prompt(SUPPORT_AFTER_PAID_SECONDS)
 	if not is_instance_valid(support_label):
 		return
 	# Closing the QR is a normal way out, so it shows no message.
@@ -2020,6 +2063,11 @@ func _update_controller_light(delta: float, force: bool = false) -> void:
 func _process(delta: float) -> void:
 	_update_focus_pulse()
 	_update_controller_light(delta)
+	if Engine.has_singleton("ApklisSupport") and playing and not paused:
+		support_playtime += delta
+		support_playtime_unsaved += delta
+		if support_playtime_unsaved >= 60.0:
+			_save_support_progress()
 	if menu.visible and auto_scroll:
 		if auto_scroll_wait > 0.0:
 			auto_scroll_wait -= delta
@@ -2571,6 +2619,10 @@ func run_smoke() -> void:
 	await smoke_tap_button("BACK TO MAIN MENU")
 	assert(menu_items.get_child(0).get_child(0).get_child(0).text + menu_items.get_child(0).get_child(0).get_child(1).text == "DOODLE SHOOTER port", "Menu navigation must return to the main menu")
 	assert(not Engine.has_singleton("ApklisSupport") and menu_items.find_children("*", "Button", true, false).all(func(b): return b.text != "SUPPORT THIS PORT"), "Only the Apklis export may offer contributions")
+	assert(not _should_show_support_prompt(SUPPORT_FIRST_PROMPT_SECONDS - 1.0, 0, 1000), "Support prompt must wait for 5 hours of playtime")
+	assert(_should_show_support_prompt(SUPPORT_FIRST_PROMPT_SECONDS, 0, 1000), "Support prompt must trigger at 5 hours when never shown")
+	assert(not _should_show_support_prompt(SUPPORT_FIRST_PROMPT_SECONDS + 100.0, 2000, 1000), "Support prompt must respect cooldown timestamp")
+	assert(_should_show_support_prompt(SUPPORT_FIRST_PROMPT_SECONDS + 100.0, 2000, 2000), "Support prompt must re-trigger once cooldown expires")
 	show_support()
 	await get_tree().process_frame
 	assert(menu_items.get_children().filter(func(c): return c is Button and c.text.ends_with(" CUP")).size() == SUPPORT_TIERS.size(), "Every contribution must have its own button")
