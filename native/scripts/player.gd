@@ -576,13 +576,17 @@ func slash() -> void:
 	for enemy in targets:
 		if not is_instance_valid(enemy) or not enemy.alive:
 			continue
-		var offset: Vector3 = enemy.global_position + Vector3.UP - camera.global_position
+		var point: Vector3 = enemy.global_position + Vector3.UP
+		# The Scrap Spider's entire body is below the usual slash target.
+		if enemy is DoodleEnemy and enemy.kind == "scrap_spider":
+			point = enemy.model.find_child("hit_torso", true, false).global_position
+		var offset := point - camera.global_position
 		if offset.length() < 3.3 and offset.normalized().dot(-camera.global_basis.z) > 0.25:
 			var hit = ray(offset.length() + 1, offset.normalized())
 			if not hit.is_empty() and (hit.collider == enemy or (hit.collider is DoodleHitbox and hit.collider.actor == enemy)):
-				enemy.take_damage(55 if enemy.get_meta("remote", false) else 75, enemy.global_position + Vector3.UP)
+				enemy.take_damage(55 if enemy.get_meta("remote", false) else 75, point)
 				game.sound.play_effect("katanaHit")
-				game.burst(enemy.global_position + Vector3.UP, 1, 14)
+				game.burst(point, 1, 14)
 				game.rumble(0.7, 0.4, 90)
 
 func take_damage(amount: float) -> void:

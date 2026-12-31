@@ -4,6 +4,8 @@ Date: November 15, 2026. Engine: Godot 4.6.3 stable. This records automated chec
 
 ## Automated coverage
 
+The December 31 headless smoke test checks that one close katana slash kills a Scrap Spider. It also drops health and ammo three units above the District floor and checks that both descend and settle with their hover center 0.6 units above the floor. The test spawns the drops directly, bypassing random loot selection.
+
 The December 7 run also checks that a smoke canister thrown straight down stays above the District floor and that a touch swipe starting on the Controls legend scrolls toward the Back button when the content is taller than the scroll area. Both checks run headlessly.
 
 On a temporary Android 16 (API 36) ARM64 emulator, the existing 2.0.4 release APK started both after an ADB install and after reinstalling from Downloads and tapping Open in the system installer. The game activity stayed in the foreground, and the Android crash buffer was empty. The reported first-open crash remains unverified on physical hardware.

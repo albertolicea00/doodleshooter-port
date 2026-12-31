@@ -2113,9 +2113,9 @@ func enemy_killed(enemy: DoodleEnemy) -> void:
 	burst(enemy.position + Vector3.UP, 1, 26)
 	blood_pool(enemy.position, 0.8, 1)
 	if randf() < 0.5:
-		spawn_pickup("ammo", enemy.position)
+		spawn_pickup("ammo", enemy.position, true)
 	elif randf() < 0.24:
-		spawn_pickup("health", enemy.position)
+		spawn_pickup("health", enemy.position, true)
 	sound.play_effect("kill")
 
 func save_progress() -> void:
@@ -2338,7 +2338,7 @@ func pickup_part(parent: Node3D, mesh: Mesh, ink: int, solid: bool, at: Vector3 
 
 # The original's pickup models: a blue ink bottle with a black cap and label
 # for ammunition, a green cross for health. Its Mexico taco is not reproduced.
-func spawn_pickup(kind: String, at: Vector3) -> void:
+func spawn_pickup(kind: String, at: Vector3, falling: bool = false) -> void:
 	var node = Node3D.new()
 	if kind == "ammo":
 		var bottle = CylinderMesh.new()
@@ -2363,7 +2363,22 @@ func spawn_pickup(kind: String, at: Vector3) -> void:
 			pickup_part(node, bar, 4, true)
 	add_child(node)
 	node.position = at + Vector3.UP * 0.6
-	pickups.append({"node": node, "kind": kind, "life": 35.0, "base": node.position.y, "time": randf() * 6.0})
+	pickups.append({"node": node, "kind": kind, "life": 35.0, "base": node.position.y,
+		"time": randf() * 6.0, "falling": falling, "speed": 0.0})
+
+func fall_pickup(pickup: Dictionary, delta: float) -> void:
+	pickup.speed += 22.0 * delta
+	var from: Vector3 = pickup.node.position
+	var next_y: float = from.y - pickup.speed * delta
+	# Sweep down to the bottom of the hover gap so thin platforms catch fast drops.
+	var to := Vector3(from.x, next_y - 0.6, from.z)
+	var query := PhysicsRayQueryParameters3D.create(from, to, 1 | 16)
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		pickup.node.position.y = next_y
+	else:
+		pickup.base = hit.position.y + 0.6
+		pickup.falling = false
 
 func _physics_process(delta: float) -> void:
 	# Touch actions do not generate InputEvents; observe pause/weapon here too.
@@ -2436,7 +2451,10 @@ func _physics_process(delta: float) -> void:
 		pickup.life -= delta
 		pickup.time += delta
 		pickup.node.rotate_y(delta * 1.8)
-		pickup.node.position.y = pickup.base + sin(pickup.time * 2.5) * 0.12
+		if pickup.falling:
+			fall_pickup(pickup, delta)
+		if not pickup.falling:
+			pickup.node.position.y = pickup.base + sin(pickup.time * 2.5) * 0.12
 		if pickup.node.position.distance_to(player.position + Vector3.UP * 0.7) < 1.7:
 			if pickup.kind == "health":
 				player.hp = minf(120, player.hp + 35)
@@ -2817,6 +2835,28 @@ func run_smoke() -> void:
 	assert(corpse_hitbox.collision_layer == 0, "A corpse must not stay shootable")
 	corpse_hitbox.take_damage(10)
 	assert(score >= old_score + 100 and kills == 1)
+	var spider := spawn_enemy("scrap_spider")
+	spider.set_physics_process(false)
+	spider.global_position = player.global_position - player.global_basis.z * 0.9
+	spider.model.scale = Vector3.ONE * spider.model_scale
+	for i in 2:
+		await get_tree().physics_frame
+	player.fire_cd = 0.0
+	player.slash()
+	assert(not spider.alive, "A close katana slash must kill a Scrap Spider")
+	for kind in ["health", "ammo"]:
+		spawn_pickup(kind, floor_point + Vector3.UP * 3.0, true)
+		var drop: Dictionary = pickups.back()
+		var initial_y: float = drop.node.position.y
+		fall_pickup(drop, 0.1)
+		assert(drop.falling and drop.node.position.y < initial_y, "Enemy loot must fall")
+		for step in 60:
+			if not drop.falling:
+				break
+			fall_pickup(drop, 1.0 / 60.0)
+		assert(not drop.falling and absf(drop.base - floor_point.y - 0.6) < 0.1, "Loot must settle at pickup height")
+		drop.node.queue_free()
+		pickups.pop_back()
 	player.take_damage(20)
 	assert(player.hp <= 100)
 	touch.visible = true
